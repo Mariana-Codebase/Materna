@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "outputDirectory": "public",
+  "functions": {
+    "api/handler.mjs": {
+      "maxDuration": 60,
+      "includeFiles": "{lib/**,node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/:endpoint*",
+      "destination": "/api/handler?endpoint=:endpoint*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        }
+      ]
+    }
+  ]
+}
