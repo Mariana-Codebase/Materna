@@ -4,7 +4,7 @@ Materna es un prototipo académico para acompañar la gestación y el cuidado de
 
 El prototipo es independiente de las EPS. No se conecta a sus sistemas, no agenda ni confirma citas y no ve historias clínicas. Todos los datos de la demostración son ficticios y así deben seguir.
 
-Equipo: Mariana Sinisterra Orobio, Michael Daniel Colmenares y Ana Sofía Suárez Arismendy.
+Equipo: Mariana Sinisterra, Ana Sofía Suárez y Michael Colmenares.
 
 ## Qué hace cada rol
 
@@ -164,4 +164,3 @@ Versión de diciembre de 2026:
 - Las sesiones vencidas y los intentos fallidos de ingreso se acumulaban sin limpieza.
 - El calendario mostraba "Diciembre De 2026" y partía los eventos letra por letra; la actividad mostraba la hora en UTC.
 - Los datos demo estaban en octubre de 2026 y el Inicio aparecía sin eventos próximos.
-- Los créditos decían "Sinisterra Obio" en lugar de "Sinisterra Orobio".
