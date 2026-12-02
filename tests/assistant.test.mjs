@@ -32,3 +32,20 @@ test('saved SURA dataset is Medellín only, exact maternal categories, no invent
  assert.equal(snapshot.sites.length,33);assert.ok(snapshot.sites.every(s=>s.city==='Medellín'&&s.address&&s.url.startsWith('https://comunicaciones.segurossura.com.co/')));
  assert.equal(snapshot.sites.filter(s=>s.service==='Urgencias maternas').length,4);assert.ok(snapshot.sites.filter(s=>s.service==='Urgencias maternas').every(s=>!s.phone));
 });
+test('Gemini: generateContent with key header, system instruction and JSON schema; thoughts ignored',async()=>{
+ let url,sent,headers;
+ const result=await answerQuestion('Explica los permisos de Materna',{directory,provider:'gemini',key:'g-test',fetcher:async(u,options)=>{
+  url=u;headers=options.headers;sent=JSON.parse(options.body);
+  return {ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'pensando'},{text:JSON.stringify({answer:'Cada rol tiene permisos distintos.',sourceIds:['alcaldia','inventado']})}]}}]})};
+ }});
+ assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent');
+ assert.equal(headers['x-goog-api-key'],'g-test');assert.ok(!JSON.stringify(sent).includes('g-test'));
+ assert.match(sent.systemInstruction.parts[0].text,/no diagnostiques/i);
+ assert.equal(sent.generationConfig.responseFormat.text.mimeType,'application/json');
+ assert.deepEqual(Object.keys(JSON.parse(sent.contents[0].parts[0].text)),['question','referenceData']);
+ assert.equal(result.answer,'Cada rol tiene permisos distintos.');assert.equal(result.sources.length,1);assert.match(result.mode,/Gemini/);
+});
+test('Gemini: truncated output and rate limits are reported without leaking the key',async()=>{
+ await assert.rejects(()=>answerQuestion('Cómo uso la app',{directory,provider:'gemini',key:'g-secret',fetcher:async()=>({ok:true,json:async()=>({candidates:[{finishReason:'MAX_TOKENS',content:{parts:[{text:'{"answer":"inc'}]}}]})})}),e=>e.status===503);
+ await assert.rejects(()=>answerQuestion('Cómo uso la app',{directory,provider:'gemini',key:'g-secret',fetcher:async()=>({ok:false,status:429})}),e=>e.status===429&&!e.publicMessage.includes('g-secret'));
+});

@@ -57,7 +57,7 @@ Los documentos que las EPS reemplazan cuando cambia su red se descargan y se int
 
 ## Asistente
 
-Las preguntas sobre sedes se responden con el directorio, filtradas por la EPS que nombre la pregunta o por la EPS guardada en la cuenta. Las preguntas que mencionan síntomas, medicamentos o tratamientos reciben una remisión a atención profesional sin pasar por ningún modelo. El resto se envía a la Responses API de OpenAI con `store:false`, las instrucciones de `lib/agent-context.mjs` y los datos del directorio; no se envían perfiles, registros ni datos de la cuenta. La respuesta se valida con un esquema JSON y solo se muestran fuentes que existan en el directorio. Sin `OPENAI_API_KEY` el asistente funciona como guía local y la interfaz lo indica.
+Las preguntas sobre sedes se responden con el directorio, filtradas por la EPS que nombre la pregunta o por la EPS guardada en la cuenta. Las preguntas que mencionan síntomas, medicamentos o tratamientos reciben una remisión a atención profesional sin pasar por ningún modelo. El resto se envía a la API de Gemini (`generateContent`, modelo `gemini-3.5-flash` por defecto) con las instrucciones de `lib/agent-context.mjs` y los datos del directorio; no se envían perfiles, registros ni datos de la cuenta. La respuesta se valida con un esquema JSON y solo se muestran fuentes que existan en el directorio. Sin `GEMINI_API_KEY` el asistente funciona como guía local y la interfaz lo indica. El código también acepta la Responses API de OpenAI (`OPENAI_API_KEY`, con `store:false`) si se prefiere ese proveedor.
 
 ## Arquitectura
 
@@ -71,7 +71,7 @@ flowchart LR
   D --> P3[PDF Salud Total]
   D --> C[Copias guardadas<br>eps-medellin.json]
   H --> A[Asistente<br>lib/assistant.mjs]
-  A --> O[OpenAI Responses API]
+  A --> O[API de Gemini]
   G[GitHub Actions semanal] --> S[check-sources]
   S --> P1 & P2 & P3
 ```
@@ -82,7 +82,7 @@ flowchart LR
 | Servidor | Node.js 24, una sola función HTTP desplegada en Vercel |
 | Datos | libSQL: Turso en producción, SQLite en local |
 | Documentos | pdf.js para leer los PDF de las EPS |
-| Asistente | OpenAI Responses API (`gpt-4.1-mini` por defecto) |
+| Asistente | API de Gemini (`gemini-3.5-flash` por defecto), con OpenAI como alternativa |
 | Pruebas | `node:test`, sin dependencias adicionales |
 
 <details>
@@ -97,7 +97,7 @@ lib/sources.mjs            Lectores de Savia, Salud Total y Nueva EPS; unión de
 lib/sura-parser.mjs        Lector de los PDF de SURA
 lib/eps-medellin.json      EPS, fuentes y copias guardadas de sus sedes
 lib/articles.mjs           Artículos de cuidado con su fuente
-lib/assistant.mjs          Respuestas locales y llamada a OpenAI
+lib/assistant.mjs          Respuestas locales y llamada a Gemini u OpenAI
 lib/agent-context.mjs      Instrucciones del asistente
 public/                    index.html, app.js, style.css, logo.svg
 public/pregnancy.js        Tamaño aproximado del bebé por semana, con su comparación
@@ -164,8 +164,9 @@ Sin más configuración usa SQLite en `data/demo.db` con las cuentas de prueba. 
 | Variable | Uso |
 |---|---|
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Base de datos en Vercel; obligatorias en producción |
-| `OPENAI_API_KEY` | Activa el asistente con IA |
-| `OPENAI_MODEL` | Opcional; por defecto `gpt-4.1-mini` |
+| `GEMINI_API_KEY` | Activa el asistente con IA (clave de Google AI Studio) |
+| `GEMINI_MODEL` | Opcional; por defecto `gemini-3.5-flash` |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | Alternativa a Gemini; se usan solo si no hay `GEMINI_API_KEY` |
 
 Cuentas de prueba, todas con la contraseña `admin123`:
 
@@ -183,7 +184,7 @@ npm test
 npm run check-sources
 ```
 
-`npm test` ejecuta 46 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la remisión ante síntomas y la llamada al proveedor con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña, la renovación de sesión y el registro de semanas de gestación.
+`npm test` ejecuta 48 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la remisión ante síntomas y la llamada a Gemini y a OpenAI con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña, la renovación de sesión y el registro de semanas de gestación.
 
 ## Despliegue
 
