@@ -113,3 +113,13 @@ test('demo accounts include child profiles with records',async()=>{
  cookie='';await call('login','POST',{email:'elena@materna.demo',password:'admin123'});
  assert.deepEqual((await call('members')).data.map(m=>m.name).sort(),['Leo','Mía','Sara']);
 });
+test('registration explains exactly what is wrong',async()=>{
+ const base={name:'Ana',role:'gestante',email:'ana2@correo.co',password:'clave1234',consent:true};
+ const err=async patch=>(await call('register','POST',{...base,...patch})).data.error;
+ cookie='';
+ assert.match(await err({name:''}),/nombre/);
+ assert.match(await err({email:'ana@correo'}),/correo válido/);
+ assert.match(await err({password:'solamenteletras'}),/letras y números/);
+ assert.match(await err({consent:false}),/autorización/);
+ assert.match(await err({role:'admin'}),/gestante o madre/);
+});
