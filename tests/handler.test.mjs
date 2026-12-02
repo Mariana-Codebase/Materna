@@ -85,3 +85,15 @@ test('active sessions are renewed',async()=>{
  const r=await fetch(base+'me',{headers:{Cookie:before}});assert.equal(r.status,200);assert.match(r.headers.get('set-cookie')||'',/Max-Age=900/);
  const row=await db.prepare('SELECT expires FROM sessions WHERE token=?').get(before.split('=')[1]);assert.ok(Number(row.expires)>Date.now()+14*60*1000);
 });
+test('account: change name and password; wrong current password is rejected',async()=>{
+ cookie='';await call('login','POST',{email:'elena@materna.demo',password:'admin123'});
+ assert.equal((await call('me','PUT',{name:'Elena Gómez'})).data.name,'Elena Gómez');
+ assert.equal((await call('me')).data.name,'Elena Gómez');
+ assert.equal((await call('me','PUT',{name:'  '})).status,400);
+ assert.equal((await call('me/password','PUT',{current:'mala',next:'nueva1234'})).status,400);
+ assert.equal((await call('me/password','PUT',{current:'admin123',next:'corta'})).status,400);
+ assert.equal((await call('me/password','PUT',{current:'admin123',next:'nueva1234'})).status,200);
+ cookie='';assert.equal((await call('login','POST',{email:'elena@materna.demo',password:'admin123'})).status,401);
+ assert.equal((await call('login','POST',{email:'elena@materna.demo',password:'nueva1234'})).status,200);
+ await call('me/password','PUT',{current:'nueva1234',next:'admin123'});
+});

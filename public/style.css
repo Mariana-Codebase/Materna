@@ -41,3 +41,4 @@ button.danger{background:#9b2f3c;color:#fff}
 .calendar .day.has-events{background:#f6eff4;border-color:#dcc8d7}
 .activity-row{padding:10px 0}.activity-row p{margin:2px 0 0;font-size:14px}
 .source-status{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-left:4px}.source-live{background:#e7f1ec;color:#2f6b55}.source-saved{background:#f3eee2;color:#7a5b1d}.source-static{background:#efecf1;color:#6b6070}.sources-panel li{margin:8px 0}
+.account-form{display:grid;gap:10px;margin-bottom:22px}.account-form label{margin:0}.account-form button{justify-self:start}input:disabled{background:#f5f2f4;color:var(--muted)}
