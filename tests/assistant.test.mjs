@@ -41,7 +41,7 @@ test('Gemini: generateContent with key header, system instruction and JSON schem
  assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent');
  assert.equal(headers['x-goog-api-key'],'g-test');assert.ok(!JSON.stringify(sent).includes('g-test'));
  assert.match(sent.systemInstruction.parts[0].text,/no diagnostiques/i);
- assert.equal(sent.generationConfig.responseFormat.text.mimeType,'application/json');
+ assert.equal(sent.generationConfig.responseMimeType,'application/json');assert.ok(sent.generationConfig.responseJsonSchema.properties.answer);
  assert.deepEqual(Object.keys(JSON.parse(sent.contents[0].parts[0].text)),['question','referenceData']);
  assert.equal(result.answer,'Cada rol tiene permisos distintos.');assert.equal(result.sources.length,1);assert.match(result.mode,/Gemini/);
 });
