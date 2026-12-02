@@ -148,19 +148,3 @@ Al primer request después de desplegar se ejecutan las migraciones pendientes: 
 `npm test` ejecuta 33 pruebas en tres archivos. `assistant.test.mjs` cubre el modo sin clave, el filtrado por EPS, las EPS sin sedes, la distinción entre preguntas de uso y de ubicación, la remisión ante síntomas y la llamada simulada al proveedor. `directory.test.mjs` valida la integridad del directorio. `handler.test.mjs` levanta el servidor sobre una base temporal y prueba registro con EPS, guardado de citas, preferencias, permisos por rol, el flujo de contenidos, borrado de registros y perfiles, renovación de sesión, fechas inválidas, errores de JSON y que los datos demo tengan eventos próximos.
 
 La interfaz se revisó en Chrome en 1366×900 y 390×844 con los cuatro roles. La llamada real a OpenAI no está cubierta por las pruebas porque requiere una clave.
-
-## Historial de correcciones
-
-Versión de diciembre de 2026:
-
-- Crear un registro fallaba siempre porque `INSERT INTO records` tenía 7 marcadores para 6 columnas.
-- En pantallas de escritorio de 900 px o menos, el menú lateral ocultaba Permisos y Mi cuenta.
-- Los registros cerrados seguían mostrando "Realizada" y "Cancelar", y no había forma de eliminar un registro o un perfil.
-- La sesión vencía a los 15 minutos aunque se estuviera usando y sacaba al ingreso sin explicación.
-- Cada cambio de vista se renderizaba dos veces porque cambiar el hash dispara `popstate`.
-- Un fallo de base de datos al iniciar dejaba la solicitud colgada; una respuesta no JSON mostraba un error de sintaxis; dos avisos seguidos se ocultaban antes de tiempo; cerrar sesión con la sesión vencida dejaba una promesa rechazada.
-- La fecha máxima de nacimiento usaba UTC y después de las 7 p. m. permitía el día siguiente.
-- `style.css` importaba un `data:` que la CSP de producción bloquea.
-- Las sesiones vencidas y los intentos fallidos de ingreso se acumulaban sin limpieza.
-- El calendario mostraba "Diciembre De 2026" y partía los eventos letra por letra; la actividad mostraba la hora en UTC.
-- Los datos demo estaban en octubre de 2026 y el Inicio aparecía sin eventos próximos.
