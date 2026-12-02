@@ -142,3 +142,19 @@ test('pregnancy weeks: Luna starts counted, values are validated and only gestan
  cookie='';await call('login','POST',{email:'elena@materna.demo',password:'admin123'});
  assert.equal((await call(`members/${g.id}/gestation`,'PUT',{weeks:10,days:0})).status,403);
 });
+test('appointment times: invalid time rejected, clashes across the account return 409 unless confirmed, list shows the clash',async()=>{
+ cookie='';await call('login','POST',{email:'elena@materna.demo',password:'admin123'});
+ const kids=(await call('members')).data,[a,b]=kids;
+ const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota'}).format(new Date(Date.now()+40*86400000));
+ assert.equal((await call('records','POST',{member_id:a.id,kind:'cita',label:'Pediatría',date:day,time:'25:00',status:'programada'})).status,400);
+ const first=await call('records','POST',{member_id:a.id,kind:'cita',label:'Pediatría',date:day,time:'09:00',status:'programada'});assert.equal(first.status,201);
+ const clash=await call('records','POST',{member_id:b.id,kind:'cita',label:'Odontología',date:day,time:'09:30',status:'programada'});
+ assert.equal(clash.status,409);assert.equal(clash.data.conflicts[0].label,'Pediatría');assert.equal(clash.data.conflicts[0].member,a.name);
+ assert.equal((await call('records','POST',{member_id:b.id,kind:'cita',label:'Odontología',date:day,time:'10:00',status:'programada'})).status,201);
+ const forced=await call('records','POST',{member_id:b.id,kind:'cita',label:'Laboratorio',date:day,time:'09:15',status:'programada',allowConflict:true});assert.equal(forced.status,201);
+ const listB=(await call('records?member='+b.id)).data,lab=listB.find(r=>r.id===forced.data.id);
+ assert.equal(lab.time,'09:15');assert.ok(lab.conflicts.some(c=>c.label==='Pediatría'));
+ assert.equal((await call('records/'+first.data.id,'PUT',{date:day,time:'09:45',status:'reprogramada'})).status,409);
+ assert.equal((await call('records/'+first.data.id,'PUT',{date:day,time:'13:00',status:'reprogramada'})).status,200);
+ assert.equal((await call('records/'+forced.data.id,'PUT',{date:day,status:'cancelada'})).status,200);
+});

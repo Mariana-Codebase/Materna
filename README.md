@@ -18,7 +18,7 @@ Al mismo tiempo, el seguimiento de la familia (fechas de controles, vacunas apli
 |---|---|
 | Inicio | Ver los próximos eventos del perfil seleccionado, los recordatorios de citas de hoy y mañana y las fechas pasadas que siguen sin cerrar |
 | Mis perfiles | Crear, seleccionar y eliminar perfiles gestantes e infantiles (0 a 12 años) |
-| Agenda | Registrar citas con su sede, marcarlas como realizadas, reprogramarlas o cancelarlas, y verlas en un calendario mensual |
+| Agenda | Registrar citas con fecha, hora y sede, marcarlas como realizadas, reprogramarlas o cancelarlas, y verlas en un calendario mensual. Si dos citas pendientes de la misma cuenta quedan el mismo día con menos de una hora de diferencia, aunque sean de perfiles distintos, la aplicación avisa del cruce antes de guardar y lo marca en la agenda y en Inicio |
 | Embarazo | Registrar las semanas de gestación una sola vez y ver cómo avanzan solas: tamaño del bebé comparado con una fruta, un dato de su desarrollo, avance por trimestre y fecha probable de parto |
 | Vacunas, Controles | Llevar el historial de ecografías, cursos, vacunas aplicadas y controles de crecimiento y desarrollo |
 | Servicios | Buscar sedes maternas por EPS, tipo de servicio, nombre o dirección, abrir la fuente oficial, ubicarlas en el mapa y pasarlas a una cita |
@@ -136,7 +136,7 @@ Las migraciones son idempotentes y se registran por nombre, de modo que un despl
 | DELETE | `/api/members/:id` | Eliminar un perfil y sus registros |
 | PUT | `/api/members/:id/gestation` | Guardar semanas y días de gestación |
 | GET, POST | `/api/records` | Registros de un perfil |
-| PUT, DELETE | `/api/records/:id` | Cambiar fecha o estado, eliminar |
+| PUT, DELETE | `/api/records/:id` | Cambiar fecha, hora o estado, eliminar (responde 409 si la hora se cruza con otra cita) |
 | GET | `/api/directory` | Directorio de EPS y estado de las fuentes |
 | GET, POST | `/api/assistant/status`, `/api/assistant` | Asistente |
 | GET, POST, PUT | `/api/contents`, `/api/contents/:id` | Artículos y flujo de revisión |
@@ -184,7 +184,7 @@ npm test
 npm run check-sources
 ```
 
-`npm test` ejecuta 50 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la respuesta inmediata ante señales de alarma, la orientación en salud y la llamada a Gemini y a OpenAI con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña, la renovación de sesión y el registro de semanas de gestación.
+`npm test` ejecuta 51 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la respuesta inmediata ante señales de alarma, la orientación en salud y la llamada a Gemini y a OpenAI con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña, la renovación de sesión y el registro de semanas de gestación y la detección de cruces de horario entre citas.
 
 ## Despliegue
 
