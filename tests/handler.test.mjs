@@ -106,3 +106,10 @@ test('demo data has no "de ejemplo" or "ficticio" labels',async()=>{
   assert.doesNotMatch(text,/de ejemplo|ficticio|demostración/i);
  }
 });
+test('demo accounts include child profiles with records',async()=>{
+ cookie='';await call('login','POST',{email:'luna@materna.demo',password:'admin123'});
+ const luna=(await call('members')).data;assert.ok(luna.some(m=>m.type==='gestante')&&luna.some(m=>m.name==='Tomás'&&m.type==='infantil'));
+ const tomas=luna.find(m=>m.name==='Tomás');assert.equal((await call('records?member='+tomas.id)).data.length,3);
+ cookie='';await call('login','POST',{email:'elena@materna.demo',password:'admin123'});
+ assert.deepEqual((await call('members')).data.map(m=>m.name).sort(),['Leo','Mía','Sara']);
+});
