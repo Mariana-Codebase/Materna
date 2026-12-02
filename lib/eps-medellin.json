@@ -12,7 +12,7 @@
  ],
  "sources": [
   {"id":"savia-materno-2025","eps":"savia","name":"Savia Salud · Red prestadora materno perinatal 2025","url":"https://www.saviasaludeps.com/sitioweb/images/2025/red_prestadores_materno_perinatal_2025.pdf","published":"2025-02","live":true},
-  {"id":"nueva-eps-ssr","eps":"nueva-eps","name":"Nueva EPS · Red de salud sexual y reproductiva en Medellín (control prenatal)","url":"https://www.nuevaeps.com.co/interrupci%C3%B3n-voluntaria-embarazo","published":null,"live":true},
+  {"id":"nueva-eps-ssr","eps":"nueva-eps","name":"Nueva EPS · Red de salud sexual y reproductiva en Medellín (control prenatal)","url":"https://www.nuevaeps.com.co/interrupci%C3%B3n-voluntaria-embarazo","published":null,"live":false,"note":"El sitio bloquea lecturas desde servidores (Cloudflare, HTTP 403); se revisa a mano con el lector parseNuevaEpsPrenatal."},
   {"id":"nueva-eps-urg-obs","eps":"nueva-eps","name":"Nueva EPS · Canales de servicio: urgencias obstétricas Medellín","url":"https://nuevaeps.com.co/node/467512","published":null,"live":false},
   {"id":"salud-total-materno-2023","eps":"salud-total","name":"Salud Total · Red de atención Medellín, ruta materno perinatal","url":"https://saludtotal.com.co/wp-content/uploads/2023/03/Red-de-atencion-medellin-prenatal-etc-V2.pdf","published":"2023-03","live":false},
   {"id":"salud-total-parto-2025","eps":"salud-total","name":"Salud Total · Red de servicios y urgencias (asignación desde Compensar)","url":"https://saludtotal.com.co/wp-content/uploads/2025/02/Red-de-prestacion-de-servicios-y-urgencias-asignacion-COMPENSAR-EPS.pdf","published":"2025-02","live":true},

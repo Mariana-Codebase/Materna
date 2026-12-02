@@ -66,15 +66,17 @@ test('a source that fails falls back to its saved copy and says so',async()=>{
  assert.ok(d.sources.filter(s=>s.id==='coosalud-medellin').every(s=>s.status==='static'));
  assert.equal(d.sites.length,directory.sites.length);
 });
-test('a live HTML source replaces its saved copy when it parses',async()=>{
- const html=fixture('nueva-eps-ssr.html').replaceAll('Viva 1A Prado','Viva 1A Prado Renovada');
- const results=await refreshSources({fetcher:async url=>/nuevaeps/.test(url)?new Response(html,{status:200}):pdfResponse()});
- const d=buildDirectory(results);
- assert.equal(d.sources.find(s=>s.id==='nueva-eps-ssr').status,'live');
- assert.ok(d.sites.some(s=>s.name==='Viva 1A Prado Renovada'));
+test('a live source replaces its saved copy when it parses, and keeps the copy when it shrinks',async()=>{
+ const {LIVE_READERS}=await import('../lib/sources.mjs');
+ const original=LIVE_READERS['salud-total-parto-2025'].parse;
+ try{
+  LIVE_READERS['salud-total-parto-2025'].parse=async()=>curated.sites.filter(s=>s.sourceId==='salud-total-parto-2025').map(s=>({...s,phone:'604 000 0000'}));
+  let d=buildDirectory(await refreshSources({fetcher:async()=>new Response(new TextEncoder().encode('%PDF-1.4'),{status:200})}));
+  assert.equal(d.sources.find(s=>s.id==='salud-total-parto-2025').status,'live');
+  assert.ok(d.sites.some(s=>s.eps==='salud-total'&&s.phone==='604 000 0000'));
+  LIVE_READERS['salud-total-parto-2025'].parse=async()=>curated.sites.filter(s=>s.sourceId==='salud-total-parto-2025').slice(0,1);
+  d=buildDirectory(await refreshSources({fetcher:async()=>new Response(new TextEncoder().encode('%PDF-1.4'),{status:200})}));
+  assert.equal(d.sources.find(s=>s.id==='salud-total-parto-2025').status,'saved');
+ }finally{LIVE_READERS['salud-total-parto-2025'].parse=original;}
 });
-test('a live source that suddenly returns far fewer rows keeps the saved copy',async()=>{
- const short=fixture('nueva-eps-ssr.html').replace(/<tr role="row"> <td role="rowheader"> <p>Viva 1A (Guayabal|Estadio|Villanueva|Poblado)[\s\S]*?<\/tr>/g,'');
- const d=buildDirectory(await refreshSources({fetcher:async url=>/nuevaeps/.test(url)?new Response(short,{status:200}):pdfResponse()}));
- assert.equal(d.sources.find(s=>s.id==='nueva-eps-ssr').status,'saved');assert.equal(d.sites.filter(s=>s.eps==='nueva-eps').length,7);
-});
+test('Nueva EPS is reviewed by hand because its site blocks servers',()=>{const s=directory.sources.find(x=>x.id==='nueva-eps-ssr');assert.equal(s.status,'static');assert.match(s.note,/403/);});

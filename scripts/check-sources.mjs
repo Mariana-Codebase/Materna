@@ -11,7 +11,7 @@ const savedFor=id=>id.startsWith('sura-')?snapshot.sites.filter(s=>'sura-'+(s.se
 const results=await refreshSources();
 let problems=0;
 for(const r of results){
- if(r.status==='static'){console.log(`·  ${r.id}: documento fijo, no se consulta`);continue;}
+ if(r.status==='static'){console.log(`·  ${r.id}: copia revisada a mano${curated.sources.find(s=>s.id===r.id)?.note?' ('+curated.sources.find(s=>s.id===r.id).note+')':''}`);continue;}
  if(r.status==='saved'){problems++;console.log(`✗  ${r.id}: no se pudo leer (${r.error})`);continue;}
  if(r.id.startsWith('sura-')){console.log(`✓  ${r.id}: ${r.sites.length} sedes`);continue;}
  const live=new Set(r.sites.map(key)),saved=new Set(savedFor(r.id));
