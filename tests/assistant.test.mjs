@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {answerQuestion,localAnswer,detectEps} from '../lib/assistant.mjs';
 import {savedDirectory} from '../lib/directory.mjs';
+import {MATERNA_CONTEXT} from '../lib/agent-context.mjs';
 import snapshot from '../lib/sura-snapshot.json' with {type:'json'};
 const directory=savedDirectory();
 
@@ -16,7 +17,22 @@ test('agenda questions mentioning an EPS still get app guidance',()=>{const r=lo
 test('"¿Dónde registro una cita?" is app guidance, "¿Dónde hay urgencias?" is a place',()=>{assert.match(localAnswer('¿Dónde registro una cita?',directory).answer,/En Agenda/);assert.match(localAnswer('¿Dónde quedan las urgencias?',directory).answer,/No indicaste tu EPS/);});
 test('an unknown clinic name says it was not found and lists the EPS sites',()=>{const a=localAnswer('¿Dónde queda la clínica Inexistente de Savia?',directory).answer;assert.match(a,/No encontré una sede con ese nombre de Savia Salud EPS/);assert.match(a,/Savia Salud EPS\)/);});
 test('EPS detection does not confuse ordinary words',()=>{assert.equal(detectEps('quiero una nueva cita'),null);assert.equal(detectEps('soy de nueva eps'),'nueva-eps');assert.equal(detectEps('metrosalud de castilla'),'savia');});
-test('explicit symptoms receive professional referral without model call',()=>{const r=localAnswer('Tengo dolor, qué dosis tomo',directory);assert.match(r.answer,/orientación profesional/);assert.doesNotMatch(r.answer,/ibuprofeno/);});
+test('alarm signs get an immediate urgent-care answer without calling the model',async()=>{
+ for(const q of ['Estoy embarazada y tengo sangrado','Mi bebé no puede respirar bien','Siento que el bebé se mueve menos']){
+  const r=await answerQuestion(q,{directory,key:'test',fetcher:()=>{throw Error('Must not call');}});
+  assert.match(r.answer,/urgencias/);assert.match(r.answer,/123/);
+ }
+});
+test('health orientation questions go to the model; without AI the local answer avoids doses',async()=>{
+ let called=0;const fetcher=async()=>{called++;return {ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({answer:'Los riñones los atiende el nefrólogo.',sourceIds:[]})}]}}]})};};
+ for(const q of ['¿Qué médico revisa los riñones?','Me duele el estómago, ¿a dónde voy?','¿Para qué sirve el acetaminofén?'])await answerQuestion(q,{directory,provider:'gemini',key:'g',fetcher});
+ assert.equal(called,3);
+ const local=localAnswer('Tengo dolor, qué dosis tomo',directory);
+ assert.match(local.answer,/medicina general/);assert.match(local.answer,/ordenado por un médico/);assert.doesNotMatch(local.answer,/\bmg\b|cada \d/);
+});
+test('instructions allow naming specialists and explaining medicines, never doses',()=>{
+ assert.match(MATERNA_CONTEXT,/nefrólogo/);assert.match(MATERNA_CONTEXT,/ordenado por un médico/);assert.match(MATERNA_CONTEXT,/No des dosis/);
+});
 test('provider receives instructions, minimal input and store=false; unknown citations removed',async()=>{
  let sent;
  const result=await answerQuestion('Explica los permisos de Materna',{directory,key:'test',fetcher:async(url,options)=>{

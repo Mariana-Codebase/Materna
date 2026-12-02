@@ -57,7 +57,7 @@ Los documentos que las EPS reemplazan cuando cambia su red se descargan y se int
 
 ## Asistente
 
-Las preguntas sobre sedes se responden con el directorio, filtradas por la EPS que nombre la pregunta o por la EPS guardada en la cuenta. Las preguntas que mencionan síntomas, medicamentos o tratamientos reciben una remisión a atención profesional sin pasar por ningún modelo. El resto se envía a la API de Gemini (`generateContent`, modelo `gemini-3.5-flash-lite` por defecto) con las instrucciones de `lib/agent-context.mjs` y los datos del directorio; no se envían perfiles, registros ni datos de la cuenta. La respuesta se valida con un esquema JSON y solo se muestran fuentes que existan en el directorio. Sin `GEMINI_API_KEY` el asistente funciona como guía local y la interfaz lo indica. El código también acepta la Responses API de OpenAI (`OPENAI_API_KEY`, con `store:false`) si se prefiere ese proveedor.
+Las preguntas sobre sedes se responden con el directorio, filtradas por la EPS que nombre la pregunta o por la EPS guardada en la cuenta. El asistente también orienta en salud a quien no conoce los nombres de las especialidades: dice qué especialista atiende cada órgano (los riñones, el nefrólogo), recomienda pedir cita de medicina general o pediatría ante un síntoma que no es urgente, y explica para qué se usa un medicamento, siempre aclarando que debe ordenarlo un médico y sin dar dosis. Las preguntas que describen señales de alarma (sangrado, dificultad para respirar, convulsiones, desmayo, que el bebé se mueva menos) reciben de inmediato la indicación de ir a urgencias o llamar a la línea 123, sin pasar por ningún modelo. El resto se envía a la API de Gemini (`generateContent`, modelo `gemini-3.5-flash-lite` por defecto) con las instrucciones de `lib/agent-context.mjs` y los datos del directorio; no se envían perfiles, registros ni datos de la cuenta. La respuesta se valida con un esquema JSON y solo se muestran fuentes que existan en el directorio. Sin `GEMINI_API_KEY` el asistente funciona como guía local y la interfaz lo indica. El código también acepta la Responses API de OpenAI (`OPENAI_API_KEY`, con `store:false`) si se prefiere ese proveedor.
 
 ## Arquitectura
 
@@ -184,7 +184,7 @@ npm test
 npm run check-sources
 ```
 
-`npm test` ejecuta 48 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la remisión ante síntomas y la llamada a Gemini y a OpenAI con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña, la renovación de sesión y el registro de semanas de gestación.
+`npm test` ejecuta 50 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la respuesta inmediata ante señales de alarma, la orientación en salud y la llamada a Gemini y a OpenAI con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña, la renovación de sesión y el registro de semanas de gestación.
 
 ## Despliegue
 
@@ -192,7 +192,7 @@ El repositorio está conectado a Vercel: cada push a `main` despliega a producci
 
 ## Alcance
 
-Materna es una herramienta de organización y orientación. No diagnostica, no clasifica la urgencia ni recomienda medicamentos o dosis, y el asistente no reemplaza la atención profesional. El directorio muestra la red que cada EPS publica; la sede que le corresponde a cada afiliada la asigna su EPS. Sanitas y el régimen del magisterio no publican sedes, por lo que solo aparece su canal de contacto. La recuperación de contraseña por correo y las notificaciones fuera de la aplicación quedan fuera de esta versión.
+Materna es una herramienta de organización y orientación. No diagnostica, no interpreta exámenes ni indica dosis o tratamientos, y el asistente no reemplaza la atención profesional. El directorio muestra la red que cada EPS publica; la sede que le corresponde a cada afiliada la asigna su EPS. Sanitas y el régimen del magisterio no publican sedes, por lo que solo aparece su canal de contacto. La recuperación de contraseña por correo y las notificaciones fuera de la aplicación quedan fuera de esta versión.
 
 ## Equipo
 
