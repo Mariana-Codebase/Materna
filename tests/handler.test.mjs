@@ -165,3 +165,27 @@ test('appointments older than one year are rejected; older vaccine history is st
  assert.equal(r.status,400);assert.match(r.data.error,/un año/);
  assert.equal((await call('records','POST',{member_id:kid.id,kind:'vacuna',label:'BCG',date:old,status:'realizada'})).status,201);
 });
+test('attachments: owner uploads, lists and downloads; fake types, other accounts and limits are rejected; deleting the record removes its files',async()=>{
+ cookie='';await call('login','POST',{email:'elena@materna.demo',password:'admin123'});
+ const kid=(await call('members')).data[0];
+ const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota'}).format(new Date(Date.now()+60*86400000));
+ const rec=(await call('records','POST',{member_id:kid.id,kind:'cita',label:'Pediatría',date:day,status:'programada'})).data.id;
+ const pdf=Buffer.concat([Buffer.from('%PDF-1.4\n'),Buffer.alloc(700*1024,65)]);
+ const up=await call('attachments','POST',{member_id:kid.id,record_id:rec,kind:'record',name:'orden.pdf',mime:'application/pdf',data:pdf.toString('base64')});
+ assert.equal(up.status,201);assert.equal(up.data.size,pdf.length);
+ const png=Buffer.from('89504e470d0a1a0a0000000d49484452','hex');
+ assert.equal((await call('attachments','POST',{member_id:kid.id,kind:'carnet',name:'carne.png',mime:'image/png',data:png.toString('base64')})).status,201);
+ assert.equal((await call('attachments','POST',{member_id:kid.id,kind:'carnet',name:'x.pdf',mime:'application/pdf',data:Buffer.from('<html>').toString('base64')})).status,400);
+ assert.equal((await call('attachments','POST',{member_id:kid.id,kind:'carnet',name:'x.svg',mime:'image/svg+xml',data:Buffer.from('<svg/>').toString('base64')})).status,400);
+ const list=(await call('attachments?member='+kid.id)).data;
+ assert.deepEqual(list.map(a=>[a.kind,a.name,a.recordId]),[['record','orden.pdf',rec],['carnet','carne.png',null]]);
+ const got=await fetch(base+'attachments/'+up.data.id,{headers:{cookie}});
+ assert.equal(got.headers.get('content-type'),'application/pdf');assert.ok(Buffer.from(await got.arrayBuffer()).equals(pdf));
+ for(let i=0;i<4;i++)await call('attachments','POST',{member_id:kid.id,record_id:rec,kind:'record',name:'f'+i+'.png',mime:'image/png',data:png.toString('base64')});
+ assert.equal((await call('attachments','POST',{member_id:kid.id,record_id:rec,kind:'record',name:'extra.png',mime:'image/png',data:png.toString('base64')})).status,400);
+ const owner=cookie;cookie='';await call('login','POST',{email:'luna@materna.demo',password:'admin123'});
+ assert.equal((await fetch(base+'attachments/'+up.data.id,{headers:{cookie}})).status,404);
+ assert.equal((await call('attachments?member='+kid.id)).status,403);
+ cookie=owner;await call('records/'+rec,'DELETE');
+ assert.deepEqual((await call('attachments?member='+kid.id)).data.map(a=>a.kind),['carnet']);
+});

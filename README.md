@@ -20,7 +20,8 @@ Al mismo tiempo, el seguimiento de la familia (fechas de controles, vacunas apli
 | Mis perfiles | Crear, seleccionar y eliminar perfiles gestantes e infantiles (0 a 12 años) |
 | Agenda | Registrar citas con fecha, hora y sede, marcarlas como realizadas, reprogramarlas o cancelarlas, y verlas en un calendario mensual. Si dos citas pendientes de la misma cuenta quedan el mismo día con menos de una hora de diferencia, aunque sean de perfiles distintos, la aplicación avisa del cruce antes de guardar y lo marca en la agenda y en Inicio. Una cita con fecha pasada se puede guardar como registro realizado, previo aviso, y no se aceptan citas de hace más de un año |
 | Embarazo | Registrar las semanas de gestación una sola vez y ver cómo avanzan solas: tamaño del bebé comparado con una fruta, un dato de su desarrollo, avance por trimestre y fecha probable de parto |
-| Vacunas, Controles | Llevar el historial de ecografías, cursos, vacunas aplicadas y controles de crecimiento y desarrollo |
+| Vacunas, Controles | Llevar el historial de ecografías, cursos, vacunas aplicadas y controles de crecimiento y desarrollo. En Vacunas cada perfil guarda la foto o el PDF de su carné de vacunación |
+| Adjuntos | Adjuntar órdenes, resultados o fotos a cualquier cita o registro (PDF, JPG, PNG o WEBP, hasta 2,8 MB; las fotos grandes del celular se reducen en el navegador antes de subirlas) |
 | Servicios | Buscar sedes maternas por EPS, tipo de servicio, nombre o dirección, abrir la fuente oficial, ubicarlas en el mapa y pasarlas a una cita |
 | Contenidos | Leer artículos sobre signos de alarma, lactancia, alimentación, sueño seguro, vacunas, salud bucal, prevención de accidentes, controles y embarazo |
 | Asistente | Preguntar por sedes ("¿dónde hacen control prenatal en Savia?") o por el uso de la aplicación |
@@ -118,6 +119,7 @@ tests/                     Pruebas y muestras reales de los documentos de las EP
 | `contents` | Artículos y su estado de revisión |
 | `audit` | Registro de acciones relevantes |
 | `assistant_limits` | Límite de consultas por hora al asistente |
+| `attachments`, `attachment_chunks` | Archivos adjuntos y carnés de vacunación, guardados en trozos de 512 KB |
 | `migrations` | Migraciones aplicadas |
 
 Las migraciones son idempotentes y se registran por nombre, de modo que un despliegue nuevo actualiza la base de producción sin pasos manuales.
@@ -137,6 +139,8 @@ Las migraciones son idempotentes y se registran por nombre, de modo que un despl
 | PUT | `/api/members/:id/gestation` | Guardar semanas y días de gestación |
 | GET, POST | `/api/records` | Registros de un perfil |
 | PUT, DELETE | `/api/records/:id` | Cambiar fecha, hora o estado, eliminar (responde 409 si la hora se cruza con otra cita) |
+| GET, POST | `/api/attachments` | Listar los archivos de un perfil y subir uno nuevo |
+| GET, DELETE | `/api/attachments/:id` | Ver o descargar un archivo, quitarlo |
 | GET | `/api/directory` | Directorio de EPS y estado de las fuentes |
 | GET, POST | `/api/assistant/status`, `/api/assistant` | Asistente |
 | GET, POST, PUT | `/api/contents`, `/api/contents/:id` | Artículos y flujo de revisión |
@@ -145,7 +149,7 @@ Las migraciones son idempotentes y se registran por nombre, de modo que un despl
 
 ## Seguridad y privacidad
 
-Las contraseñas se guardan con scrypt y sal. La sesión usa una cookie `HttpOnly` y `SameSite=Strict`, se cierra tras 15 minutos sin actividad, y cambiar la contraseña cierra las demás sesiones. Los intentos de ingreso se limitan a cinco cada 15 minutos por correo. Las solicitudes de escritura verifican el origen, todas las consultas a la base de datos son parametrizadas, la interfaz escapa todo el contenido y el servidor envía cabeceras CSP, `nosniff` y `no-referrer`. Cada cuenta solo puede ver y modificar sus propios perfiles y registros.
+Las contraseñas se guardan con scrypt y sal. La sesión usa una cookie `HttpOnly` y `SameSite=Strict`, se cierra tras 15 minutos sin actividad, y cambiar la contraseña cierra las demás sesiones. Los intentos de ingreso se limitan a cinco cada 15 minutos por correo. Las solicitudes de escritura verifican el origen, todas las consultas a la base de datos son parametrizadas, la interfaz escapa todo el contenido y el servidor envía cabeceras CSP, `nosniff` y `no-referrer`. Cada cuenta solo puede ver y modificar sus propios perfiles, registros y archivos. Los adjuntos se guardan en la base de datos, se aceptan solo si su contenido corresponde de verdad a un PDF o una imagen JPG, PNG o WEBP, y se sirven sin caché; al eliminar un registro o un perfil se borran también sus archivos.
 
 Materna no se conecta a los sistemas de las EPS ni guarda historias clínicas. Registrar una cita no la solicita ni la confirma con la EPS.
 
@@ -184,7 +188,7 @@ npm test
 npm run check-sources
 ```
 
-`npm test` ejecuta 52 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la respuesta inmediata ante señales de alarma, la orientación en salud y la llamada a Gemini y a OpenAI con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña, la renovación de sesión y el registro de semanas de gestación y la detección de cruces de horario entre citas.
+`npm test` ejecuta 53 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la respuesta inmediata ante señales de alarma, la orientación en salud y la llamada a Gemini y a OpenAI con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña, la renovación de sesión y el registro de semanas de gestación la detección de cruces de horario entre citas y los archivos adjuntos (tipos permitidos, límites y acceso solo de la dueña).
 
 ## Despliegue
 
