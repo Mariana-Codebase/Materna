@@ -1,23 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {answerQuestion,localAnswer} from '../lib/assistant.mjs';
+import {answerQuestion,localAnswer,detectEps} from '../lib/assistant.mjs';
+import {buildDirectory} from '../lib/directory.mjs';
 import snapshot from '../lib/sura-snapshot.json' with {type:'json'};
-test('no key: honest local fallback',async()=>{const r=await answerQuestion('Hola',{directory:snapshot,key:''});assert.match(r.mode,/local/);assert.match(r.answer,/no está configurada/);});
-test('directory uses exact published facts without calling model',async()=>{const r=await answerQuestion('Dirección de Los Molinos',{directory:snapshot,key:'test',fetcher:()=>{throw Error('Must not call');}});assert.match(r.answer,/82C/);assert.match(r.answer,/340 9090/);assert.ok(r.sources.every(s=>s.url.startsWith('https://')));});
-test('explicit maternal emergency directory request lists only that service',()=>{const r=localAnswer('Sedes de urgencias maternas',snapshot);assert.match(r.answer,/Clínica del Prado/);assert.doesNotMatch(r.answer,/Molinos/);});
-test('explicit symptoms receive professional referral without model call',()=>{const r=localAnswer('Tengo dolor, qué dosis tomo',snapshot);assert.match(r.answer,/orientación profesional/);assert.doesNotMatch(r.answer,/ibuprofeno/);});
+const directory=buildDirectory({suraSites:snapshot.sites,suraStatus:'saved',suraRetrievedAt:snapshot.retrievedAt});
+
+test('no key: honest local fallback',async()=>{const r=await answerQuestion('Hola',{directory,key:''});assert.match(r.mode,/local/);assert.match(r.answer,/no está configurada/);});
+test('directory uses exact published facts without calling model',async()=>{const r=await answerQuestion('Dirección de Los Molinos',{directory,key:'test',fetcher:()=>{throw Error('Must not call');}});assert.match(r.answer,/82C/);assert.match(r.answer,/340 9090/);assert.ok(r.sources.every(s=>s.url.startsWith('http')));});
+test('explicit maternal emergency request for SURA lists only that service',()=>{const r=localAnswer('Sedes de urgencias maternas de Sura',directory);assert.match(r.answer,/Clínica del Prado/);assert.doesNotMatch(r.answer,/Molinos/);assert.doesNotMatch(r.answer,/Metrosalud/);});
+test('question naming another EPS filters by that EPS',()=>{const r=localAnswer('¿Dónde hacen control prenatal en Savia Salud?',directory);assert.match(r.answer,/Savia Salud EPS/);assert.doesNotMatch(r.answer,/EPS SURA/);assert.doesNotMatch(r.answer,/^No indicaste/);});
+test('saved EPS preference scopes directory answers',()=>{const r=localAnswer('¿Dónde quedan las urgencias maternas de mi EPS?',directory,{preferredEps:'nueva-eps'});assert.match(r.answer,/Clínica El Prado \(Nueva EPS\)/);assert.doesNotMatch(r.answer,/SURA/);});
+test('EPS without published sites returns its official channel, no invented sites',()=>{const r=localAnswer('Sedes maternas de Sanitas',directory);assert.match(r.answer,/320 255 0525/);assert.match(r.answer,/no tiene un listado/);});
+test('without EPS the answer says results mix several EPS',()=>{const r=localAnswer('¿Dónde atienden partos?',directory);assert.match(r.answer,/No indicaste tu EPS/);});
+test('agenda questions mentioning an EPS still get app guidance',()=>{const r=localAnswer('¿Cómo registro una cita de Sura?',directory);assert.match(r.answer,/En Agenda/);});
+test('EPS detection does not confuse ordinary words',()=>{assert.equal(detectEps('quiero una nueva cita'),null);assert.equal(detectEps('soy de nueva eps'),'nueva-eps');assert.equal(detectEps('metrosalud de castilla'),'savia');});
+test('explicit symptoms receive professional referral without model call',()=>{const r=localAnswer('Tengo dolor, qué dosis tomo',directory);assert.match(r.answer,/orientación profesional/);assert.doesNotMatch(r.answer,/ibuprofeno/);});
 test('provider receives instructions, minimal input and store=false; unknown citations removed',async()=>{
  let sent;
- const result=await answerQuestion('Explica los permisos de Materna',{directory:snapshot,key:'test',fetcher:async(url,options)=>{
+ const result=await answerQuestion('Explica los permisos de Materna',{directory,key:'test',fetcher:async(url,options)=>{
   assert.equal(url,'https://api.openai.com/v1/responses');sent=JSON.parse(options.body);
-  return {ok:true,json:async()=>({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({answer:'Los permisos dependen del rol.',sourceIds:['sura','inventado']})}]}]})};
+  return {ok:true,json:async()=>({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({answer:'Los permisos dependen del rol.',sourceIds:['alcaldia','inventado']})}]}]})};
  }});
  assert.equal(sent.store,false);assert.match(sent.instructions,/no diagnostiques/i);assert.equal(sent.model,'gpt-4.1-mini');
  assert.deepEqual(Object.keys(JSON.parse(sent.input[0].content)),['question','referenceData']);assert.equal(result.sources.length,1);
 });
-test('provider errors do not expose secrets',async()=>{await assert.rejects(()=>answerQuestion('Cómo uso la app',{directory:snapshot,key:'secret-test',fetcher:async()=>({ok:false,status:401})}),e=>e.status===503&&!e.publicMessage.includes('secret-test'));});
-test('incomplete and malformed output rejected',async()=>{await assert.rejects(()=>answerQuestion('Cómo uso la app',{directory:snapshot,key:'test',fetcher:async()=>({ok:true,json:async()=>({status:'incomplete',output:[]})})}),e=>e.status===503);});
-test('saved dataset is Medellín only, exact maternal categories, no invented emergency phones',()=>{
+test('provider errors do not expose secrets',async()=>{await assert.rejects(()=>answerQuestion('Cómo uso la app',{directory,key:'secret-test',fetcher:async()=>({ok:false,status:401})}),e=>e.status===503&&!e.publicMessage.includes('secret-test'));});
+test('incomplete and malformed output rejected',async()=>{await assert.rejects(()=>answerQuestion('Cómo uso la app',{directory,key:'test',fetcher:async()=>({ok:true,json:async()=>({status:'incomplete',output:[]})})}),e=>e.status===503);});
+test('saved SURA dataset is Medellín only, exact maternal categories, no invented emergency phones',()=>{
  assert.equal(snapshot.sites.length,33);assert.ok(snapshot.sites.every(s=>s.city==='Medellín'&&s.address&&s.url.startsWith('https://comunicaciones.segurossura.com.co/')));
  assert.equal(snapshot.sites.filter(s=>s.service==='Urgencias maternas').length,4);assert.ok(snapshot.sites.filter(s=>s.service==='Urgencias maternas').every(s=>!s.phone));
 });
