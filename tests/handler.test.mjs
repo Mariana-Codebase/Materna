@@ -123,3 +123,9 @@ test('registration explains exactly what is wrong',async()=>{
  assert.match(await err({consent:false}),/autorización/);
  assert.match(await err({role:'admin'}),/gestante o madre/);
 });
+test('care articles are published with an official https source',async()=>{
+ const {CARE_ARTICLES}=await import('../lib/articles.mjs');
+ cookie='';await call('login','POST',{email:'elena@materna.demo',password:'admin123'});
+ const published=(await call('contents')).data;
+ for(const a of CARE_ARTICLES){const c=published.find(x=>x.title===a.title);assert.ok(c,a.title);assert.match(c.source,/^https:\/\//);assert.ok(c.body.length<=2000);}
+});

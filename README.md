@@ -1,31 +1,150 @@
 # Materna
 
-Materna acompaña a gestantes y a madres o cuidadoras de niñas y niños hasta los 12 años en Medellín. En un solo lugar se llevan las citas, vacunas, controles y actividades del embarazo de cada perfil, y se buscan las sedes maternas que publica cada EPS de la ciudad.
+Aplicación web para gestantes y para madres o cuidadoras de niñas y niños de 0 a 12 años en Medellín. Reúne en un solo lugar la agenda de citas, vacunas y controles de cada integrante de la familia, el directorio de sedes maternas que publica cada EPS de la ciudad, artículos de cuidado con fuente oficial y un asistente que orienta sobre el uso de la aplicación y la ubicación de servicios.
 
-Es un prototipo académico, independiente de las EPS, y funciona solo con datos ficticios.
+**Aplicación en línea:** https://materna-prototipo-blush.vercel.app
 
 ![Inicio de una gestante](docs/inicio.png)
 
-![Sedes maternas de Savia Salud](docs/servicios.png)
+## Contexto
 
-## Qué se puede hacer
+Una gestante en Medellín necesita saber a qué sede ir para su control prenatal, dónde la atienden por urgencias y dónde será el parto, y esa respuesta depende de su EPS. Cada EPS publica su red en un formato distinto: SURA y Savia Salud en PDF, Nueva EPS en una página web, Salud Total en volantes y tablas, Coosalud en un artículo de su sitio. La Secretaría de Salud de Medellín reúne los enlaces de todas en su página de Ruta Materno Perinatal, pero la información sigue repartida en documentos que hay que abrir uno por uno.
 
-Una cuenta de gestante o de cuidadora crea perfiles y registra su agenda, con calendario, recordatorios de citas para hoy y mañana y estados de cada registro. En Servicios aparecen las sedes de SURA, Savia Salud, Nueva EPS, Salud Total y Coosalud, con el canal de contacto de Sanitas y del magisterio, filtrables por EPS y por tipo de servicio, y cualquier sede se puede pasar a una cita. El asistente responde dudas de uso y de ubicación de sedes; no da orientación clínica.
+Al mismo tiempo, el seguimiento de la familia (fechas de controles, vacunas aplicadas, citas reprogramadas) suele quedar en carnés de papel y en la memoria de quien cuida. Materna junta las dos cosas: el registro de la familia y la red de atención de su EPS, con la fuente de cada dato a la vista.
 
-Hay además dos roles internos. Administración prepara fichas de contenido y gestiona usuarios. Revisión aprueba o devuelve las fichas antes de que se publiquen. Ninguno de los dos ve los datos de las familias.
+## Funcionalidades
 
-## Probarlo
-
-La pantalla de ingreso tiene una tarjeta por rol. Todas las cuentas usan la contraseña `admin123`.
-
-| Rol | Correo |
+| Módulo | Qué permite |
 |---|---|
-| Gestante | luna@materna.demo |
-| Madre / cuidadora | elena@materna.demo |
-| Administración | admin@materna.demo |
-| Revisión | revisor@materna.demo |
+| Inicio | Ver los próximos eventos del perfil seleccionado, los recordatorios de citas de hoy y mañana y las fechas pasadas que siguen sin cerrar |
+| Mis perfiles | Crear, seleccionar y eliminar perfiles gestantes e infantiles (0 a 12 años) |
+| Agenda | Registrar citas con su sede, marcarlas como realizadas, reprogramarlas o cancelarlas, y verlas en un calendario mensual |
+| Embarazo, Vacunas, Controles | Llevar el historial de ecografías, cursos, vacunas aplicadas y controles de crecimiento y desarrollo |
+| Servicios | Buscar sedes maternas por EPS, tipo de servicio, nombre o dirección, abrir la fuente oficial, ubicarlas en el mapa y pasarlas a una cita |
+| Contenidos | Leer artículos sobre signos de alarma, lactancia, alimentación, sueño seguro, vacunas, salud bucal, prevención de accidentes, controles y embarazo |
+| Asistente | Preguntar por sedes ("¿dónde hacen control prenatal en Savia?") o por el uso de la aplicación |
+| Mi cuenta | Cambiar nombre, EPS de referencia y contraseña |
 
-## Correr en local
+La aplicación tiene cuatro roles. La gestante y la madre o cuidadora gestionan sus propios perfiles y registros. La administradora crea artículos, asigna roles y consulta la actividad. El revisor aprueba o devuelve los artículos antes de su publicación. Los roles internos no tienen acceso a perfiles ni registros de las familias, y los permisos se comprueban en el servidor en cada solicitud.
+
+| Agenda | Sedes por EPS |
+|---|---|
+| ![Agenda con calendario](docs/agenda.png) | ![Directorio de Savia Salud](docs/servicios.png) |
+| **Contenidos** | **Asistente** |
+| ![Artículos de cuidado](docs/contenidos.png) | ![Respuesta del asistente](docs/asistente.png) |
+
+<p align="center"><img src="docs/movil.png" alt="Inicio en el celular" width="260"></p>
+
+## Directorio de EPS
+
+Las EPS incluidas son las que enlaza la [Ruta Materno Perinatal de la Secretaría de Salud de Medellín](https://www.medellin.gov.co/es/secretaria-de-salud/subsecretaria-de-salud-publica/salud-sexual-y-reproductiva/servicios-de-salud-sexual-y-reproductiva/).
+
+| EPS | Sedes | Fuente | Actualización |
+|---|---|---|---|
+| EPS SURA | 33 | PDF de IPS básicas y de urgencias para maternas | En vivo |
+| Savia Salud | 30 | PDF de la red prestadora materno perinatal 2025 | En vivo |
+| Salud Total | 10 | PDF de la red de parto (2025) y volante de la ruta materna (2023) | En vivo la red de parto; el volante es fijo |
+| Nueva EPS | 7 | Página de la red de control prenatal y ficha de urgencias obstétricas | Revisión manual |
+| Coosalud | 2 | Página de la ruta de salud sexual en Medellín | Fija |
+| Sanitas, Magisterio | – | Solo publican un canal de contacto | – |
+
+Los documentos que las EPS reemplazan cuando cambia su red se descargan y se interpretan en el servidor cada seis horas: `lib/sura-parser.mjs` lee los PDF de SURA y `lib/sources.mjs` los de Savia y Salud Total, a partir de la posición de cada texto en la página. Si una fuente no responde, cambia de formato o de pronto trae menos de la mitad de las sedes, el directorio usa su copia guardada (`lib/eps-medellin.json`, `lib/sura-snapshot.json`) y Servicios indica qué fuentes están en vivo. La página de Nueva EPS bloquea las lecturas desde servidores, así que su red se revisa a mano con el lector `parseNuevaEpsPrenatal`. Cuando dos documentos de una misma EPS describen la misma clínica, se muestra una sola tarjeta con los servicios y las fuentes de ambos.
+
+`npm run check-sources` compara cada fuente real con su copia guardada y lista las sedes que entraron o salieron. Una tarea de GitHub Actions lo ejecuta cada lunes y falla si alguna EPS cambió o retiró su documento.
+
+## Asistente
+
+Las preguntas sobre sedes se responden con el directorio, filtradas por la EPS que nombre la pregunta o por la EPS guardada en la cuenta. Las preguntas que mencionan síntomas, medicamentos o tratamientos reciben una remisión a atención profesional sin pasar por ningún modelo. El resto se envía a la Responses API de OpenAI con `store:false`, las instrucciones de `lib/agent-context.mjs` y los datos del directorio; no se envían perfiles, registros ni datos de la cuenta. La respuesta se valida con un esquema JSON y solo se muestran fuentes que existan en el directorio. Sin `OPENAI_API_KEY` el asistente funciona como guía local y la interfaz lo indica.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  U[Navegador<br>public/app.js] -->|/api/*| H[Función de Vercel<br>lib/handler.mjs]
+  H --> DB[(libSQL<br>Turso · SQLite local)]
+  H --> D[Directorio<br>lib/directory.mjs]
+  D --> P1[PDF SURA]
+  D --> P2[PDF Savia Salud]
+  D --> P3[PDF Salud Total]
+  D --> C[Copias guardadas<br>eps-medellin.json]
+  H --> A[Asistente<br>lib/assistant.mjs]
+  A --> O[OpenAI Responses API]
+  G[GitHub Actions semanal] --> S[check-sources]
+  S --> P1 & P2 & P3
+```
+
+| Capa | Tecnología |
+|---|---|
+| Interfaz | HTML, CSS y JavaScript sin frameworks ni dependencias |
+| Servidor | Node.js 24, una sola función HTTP desplegada en Vercel |
+| Datos | libSQL: Turso en producción, SQLite en local |
+| Documentos | pdf.js para leer los PDF de las EPS |
+| Asistente | OpenAI Responses API (`gpt-4.1-mini` por defecto) |
+| Pruebas | `node:test`, sin dependencias adicionales |
+
+<details>
+<summary>Estructura del repositorio</summary>
+
+```
+api/handler.mjs            Entrada de la función de Vercel
+lib/handler.mjs            Rutas, sesiones, permisos, migraciones y datos iniciales
+lib/storage.mjs            Cliente libSQL
+lib/directory.mjs          Directorio unificado, caché y estado de cada fuente
+lib/sources.mjs            Lectores de Savia, Salud Total y Nueva EPS; unión de sedes
+lib/sura-parser.mjs        Lector de los PDF de SURA
+lib/eps-medellin.json      EPS, fuentes y copias guardadas de sus sedes
+lib/articles.mjs           Artículos de cuidado con su fuente
+lib/assistant.mjs          Respuestas locales y llamada a OpenAI
+lib/agent-context.mjs      Instrucciones del asistente
+public/                    index.html, app.js, style.css, logo.svg
+scripts/check-sources.mjs  Comparación de fuentes reales con las copias
+tests/                     Pruebas y muestras reales de los documentos de las EPS
+```
+</details>
+
+<details>
+<summary>Modelo de datos</summary>
+
+| Tabla | Contenido |
+|---|---|
+| `users`, `user_roles`, `user_prefs` | Cuentas, rol y EPS de referencia |
+| `sessions` | Sesiones activas, renovadas con cada solicitud |
+| `members` | Perfiles gestantes e infantiles de cada cuenta |
+| `records` | Citas, vacunas, controles y registros del embarazo |
+| `contents` | Artículos y su estado de revisión |
+| `audit` | Registro de acciones relevantes |
+| `assistant_limits` | Límite de consultas por hora al asistente |
+| `migrations` | Migraciones aplicadas |
+
+Las migraciones son idempotentes y se registran por nombre, de modo que un despliegue nuevo actualiza la base de producción sin pasos manuales.
+</details>
+
+<details>
+<summary>API</summary>
+
+| Método | Ruta | Uso |
+|---|---|---|
+| POST | `/api/register`, `/api/login`, `/api/logout` | Registro, ingreso y salida |
+| GET | `/api/eps` | Lista pública de EPS |
+| GET, PUT | `/api/me` | Usuario actual y cambio de nombre |
+| PUT | `/api/me/eps`, `/api/me/password` | EPS de referencia y contraseña |
+| GET, POST | `/api/members` | Perfiles de la cuenta |
+| DELETE | `/api/members/:id` | Eliminar un perfil y sus registros |
+| GET, POST | `/api/records` | Registros de un perfil |
+| PUT, DELETE | `/api/records/:id` | Cambiar fecha o estado, eliminar |
+| GET | `/api/directory` | Directorio de EPS y estado de las fuentes |
+| GET, POST | `/api/assistant/status`, `/api/assistant` | Asistente |
+| GET, POST, PUT | `/api/contents`, `/api/contents/:id` | Artículos y flujo de revisión |
+| GET, PUT | `/api/users`, `/api/users/:id/role`, `/api/audit` | Administración |
+</details>
+
+## Seguridad y privacidad
+
+Las contraseñas se guardan con scrypt y sal. La sesión usa una cookie `HttpOnly` y `SameSite=Strict`, se cierra tras 15 minutos sin actividad, y cambiar la contraseña cierra las demás sesiones. Los intentos de ingreso se limitan a cinco cada 15 minutos por correo. Las solicitudes de escritura verifican el origen, todas las consultas a la base de datos son parametrizadas, la interfaz escapa todo el contenido y el servidor envía cabeceras CSP, `nosniff` y `no-referrer`. Cada cuenta solo puede ver y modificar sus propios perfiles y registros.
+
+Materna no se conecta a los sistemas de las EPS ni guarda historias clínicas. Registrar una cita no la solicita ni la confirma con la EPS.
+
+## Cómo ejecutarlo
 
 Requiere Node.js 24.
 
@@ -33,30 +152,41 @@ Requiere Node.js 24.
 npm ci
 cp .env.example .env
 npm start        # http://127.0.0.1:4174
-npm test
 ```
 
-Sin configuración usa SQLite en `data/demo.db` con los datos de ejemplo. Borrar esa carpeta deja la base como nueva.
+Sin más configuración usa SQLite en `data/demo.db` con las cuentas de prueba. Borrar la carpeta `data` deja la base como nueva.
 
-| Variable | Para qué |
+| Variable | Uso |
 |---|---|
-| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Base de datos en Vercel (obligatorias allí) |
-| `OPENAI_API_KEY` | Activa el asistente con IA; sin ella responde en modo de guía local |
-| `OPENAI_MODEL` | Opcional, por defecto `gpt-4.1-mini` |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Base de datos en Vercel; obligatorias en producción |
+| `OPENAI_API_KEY` | Activa el asistente con IA |
+| `OPENAI_MODEL` | Opcional; por defecto `gpt-4.1-mini` |
 
-## Datos de las EPS
+Cuentas de prueba, todas con la contraseña `admin123`:
 
-Las EPS incluidas son las que enlaza la [Ruta Materno Perinatal de la Secretaría de Salud de Medellín](https://www.medellin.gov.co/es/secretaria-de-salud/subsecretaria-de-salud-publica/salud-sexual-y-reproductiva/servicios-de-salud-sexual-y-reproductiva/).
+| Rol | Correo | Datos |
+|---|---|---|
+| Gestante | luna@materna.demo | Embarazo en curso, EPS SURA, un hijo de 4 años |
+| Madre / cuidadora | elena@materna.demo | Tres hijos de 8 meses, 3 y 9 años, Savia Salud |
+| Administradora | admin@materna.demo | Gestión de artículos y usuarios |
+| Revisor | revisor@materna.demo | Un artículo pendiente de revisión |
 
-Los documentos que las EPS reemplazan cuando cambia su red se leen en vivo cada seis horas: los dos PDF de maternas de SURA, la red materno perinatal de Savia Salud y la red de atención del parto de Salud Total. Los lectores están en `lib/sura-parser.mjs` y `lib/sources.mjs`. Si una fuente no responde, cambia de formato o de repente trae menos de la mitad de las sedes, se usa su copia guardada en `lib/eps-medellin.json` o `lib/sura-snapshot.json`, y Servicios indica qué fuentes están en vivo y cuáles en copia.
+## Pruebas
 
-El volante de 2023 de Salud Total, la ficha de urgencias obstétricas de Nueva EPS y la página de Coosalud son documentos fijos que esas EPS no actualizan, así que se guardaron una vez. La red de control prenatal de Nueva EPS sí cambia, pero su sitio bloquea las lecturas desde servidores; `lib/sources.mjs` tiene su lector para revisarla a mano. Sanitas y el magisterio no publican sedes; solo aparece su canal de contacto.
+```
+npm test
+npm run check-sources
+```
 
-`npm run check-sources` lee todas las fuentes y las compara con las copias guardadas. Una tarea semanal de GitHub Actions lo ejecuta y falla si alguna EPS cambió o quitó su documento, que es la señal para actualizar las copias.
+`npm test` ejecuta 45 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la remisión ante síntomas y la llamada al proveedor con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña y la renovación de sesión.
 
-## Stack
+## Despliegue
 
-Node.js sin framework, JavaScript sin dependencias en el frontend, libSQL (Turso en producción, SQLite en local), pdf.js para leer los PDF de SURA y la Responses API de OpenAI para el asistente. Se despliega en Vercel.
+El repositorio está conectado a Vercel: cada push a `main` despliega a producción. Las variables de entorno se configuran en Settings → Environment Variables del proyecto `materna-prototipo`. Al recibir la primera solicitud, el servidor aplica las migraciones pendientes.
+
+## Alcance
+
+Materna es una herramienta de organización y orientación. No diagnostica, no clasifica la urgencia ni recomienda medicamentos o dosis, y el asistente no reemplaza la atención profesional. El directorio muestra la red que cada EPS publica; la sede que le corresponde a cada afiliada la asigna su EPS. Sanitas y el régimen del magisterio no publican sedes, por lo que solo aparece su canal de contacto. La recuperación de contraseña por correo y las notificaciones fuera de la aplicación quedan fuera de esta versión.
 
 ## Equipo
 
