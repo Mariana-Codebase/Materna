@@ -40,3 +40,4 @@ button.danger{background:#9b2f3c;color:#fff}
 .record>.tag{align-self:start;justify-self:end}.calendar>div{min-width:0}.calendar .event{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;font-size:11px;line-height:1.3;padding:2px 5px;margin-top:4px;border-radius:5px}
 .calendar .day.has-events{background:#f6eff4;border-color:#dcc8d7}
 .activity-row{padding:10px 0}.activity-row p{margin:2px 0 0;font-size:14px}
+.source-status{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-left:4px}.source-live{background:#e7f1ec;color:#2f6b55}.source-saved{background:#f3eee2;color:#7a5b1d}.source-static{background:#efecf1;color:#6b6070}.sources-panel li{margin:8px 0}

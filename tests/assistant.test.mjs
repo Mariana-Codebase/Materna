@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {answerQuestion,localAnswer,detectEps} from '../lib/assistant.mjs';
-import {buildDirectory} from '../lib/directory.mjs';
+import {savedDirectory} from '../lib/directory.mjs';
 import snapshot from '../lib/sura-snapshot.json' with {type:'json'};
-const directory=buildDirectory({suraSites:snapshot.sites,suraStatus:'saved',suraRetrievedAt:snapshot.retrievedAt});
+const directory=savedDirectory();
 
 test('no key: honest local fallback',async()=>{const r=await answerQuestion('Hola',{directory,key:''});assert.match(r.mode,/local/);assert.match(r.answer,/no está configurada/);});
 test('directory uses exact published facts without calling model',async()=>{const r=await answerQuestion('Dirección de Los Molinos',{directory,key:'test',fetcher:()=>{throw Error('Must not call');}});assert.match(r.answer,/82C/);assert.match(r.answer,/340 9090/);assert.ok(r.sources.every(s=>s.url.startsWith('http')));});
