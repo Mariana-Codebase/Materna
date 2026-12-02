@@ -158,3 +158,10 @@ test('appointment times: invalid time rejected, clashes across the account retur
  assert.equal((await call('records/'+first.data.id,'PUT',{date:day,time:'13:00',status:'reprogramada'})).status,200);
  assert.equal((await call('records/'+forced.data.id,'PUT',{date:day,status:'cancelada'})).status,200);
 });
+test('appointments older than one year are rejected; older vaccine history is still accepted',async()=>{
+ cookie='';await call('login','POST',{email:'elena@materna.demo',password:'admin123'});
+ const kid=(await call('members')).data[0],old=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota'}).format(new Date(Date.now()-400*86400000));
+ const r=await call('records','POST',{member_id:kid.id,kind:'cita',label:'Pediatría',date:old,status:'realizada'});
+ assert.equal(r.status,400);assert.match(r.data.error,/un año/);
+ assert.equal((await call('records','POST',{member_id:kid.id,kind:'vacuna',label:'BCG',date:old,status:'realizada'})).status,201);
+});

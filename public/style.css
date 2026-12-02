@@ -92,3 +92,15 @@ button.danger{background:#9b2f3c;color:#fff}
 .conflict-note:before{content:'⚠ ';}
 .tag.status-conflict{background:#fff1dc;color:#9a5b0d;text-transform:none}
 .event b{font-weight:600}
+.disclaimer{display:flex;gap:18px;align-items:flex-start;background:#fbeef2;border:2px solid #d9a5b8;border-radius:16px;padding:22px 24px;margin:0 0 24px}
+.disclaimer p{margin:0 0 6px;font-size:18px;line-height:1.5;color:#4a2a3a}.disclaimer p:last-child{margin:0}
+.disclaimer strong{font-size:20px;color:var(--purple)}
+.disclaimer-icon{flex:none;width:38px;height:38px;border-radius:50%;background:var(--purple);color:#fff;font-weight:700;font-size:22px;display:grid;place-items:center}
+dialog.modal{border:0;border-radius:18px;padding:28px 30px;max-width:440px;width:calc(100% - 40px);box-shadow:0 24px 60px rgba(60,30,50,.28)}
+dialog.modal::backdrop{background:rgba(40,20,32,.45)}
+dialog.modal h2{font-family:Georgia,serif;font-weight:500;font-size:25px;margin:0 0 12px}
+dialog.modal .modal-body p{margin:0 0 10px;line-height:1.55}
+dialog.modal .actions{margin-top:18px;gap:10px;flex-wrap:wrap}
+dialog.modal[open]{animation:modalin .18s ease-out}
+@keyframes modalin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:700px){.disclaimer{padding:18px}.disclaimer p{font-size:16px}.disclaimer strong{font-size:18px}dialog.modal .actions button{width:100%}}

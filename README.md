@@ -18,7 +18,7 @@ Al mismo tiempo, el seguimiento de la familia (fechas de controles, vacunas apli
 |---|---|
 | Inicio | Ver los próximos eventos del perfil seleccionado, los recordatorios de citas de hoy y mañana y las fechas pasadas que siguen sin cerrar |
 | Mis perfiles | Crear, seleccionar y eliminar perfiles gestantes e infantiles (0 a 12 años) |
-| Agenda | Registrar citas con fecha, hora y sede, marcarlas como realizadas, reprogramarlas o cancelarlas, y verlas en un calendario mensual. Si dos citas pendientes de la misma cuenta quedan el mismo día con menos de una hora de diferencia, aunque sean de perfiles distintos, la aplicación avisa del cruce antes de guardar y lo marca en la agenda y en Inicio |
+| Agenda | Registrar citas con fecha, hora y sede, marcarlas como realizadas, reprogramarlas o cancelarlas, y verlas en un calendario mensual. Si dos citas pendientes de la misma cuenta quedan el mismo día con menos de una hora de diferencia, aunque sean de perfiles distintos, la aplicación avisa del cruce antes de guardar y lo marca en la agenda y en Inicio. Una cita con fecha pasada se puede guardar como registro realizado, previo aviso, y no se aceptan citas de hace más de un año |
 | Embarazo | Registrar las semanas de gestación una sola vez y ver cómo avanzan solas: tamaño del bebé comparado con una fruta, un dato de su desarrollo, avance por trimestre y fecha probable de parto |
 | Vacunas, Controles | Llevar el historial de ecografías, cursos, vacunas aplicadas y controles de crecimiento y desarrollo |
 | Servicios | Buscar sedes maternas por EPS, tipo de servicio, nombre o dirección, abrir la fuente oficial, ubicarlas en el mapa y pasarlas a una cita |
@@ -184,7 +184,7 @@ npm test
 npm run check-sources
 ```
 
-`npm test` ejecuta 51 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la respuesta inmediata ante señales de alarma, la orientación en salud y la llamada a Gemini y a OpenAI con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña, la renovación de sesión y el registro de semanas de gestación y la detección de cruces de horario entre citas.
+`npm test` ejecuta 52 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la respuesta inmediata ante señales de alarma, la orientación en salud y la llamada a Gemini y a OpenAI con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña, la renovación de sesión y el registro de semanas de gestación y la detección de cruces de horario entre citas.
 
 ## Despliegue
 
