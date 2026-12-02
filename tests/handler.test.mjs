@@ -59,3 +59,29 @@ test('content workflow: admin drafts, reviewer approves, admin publishes, famili
  assert.ok((await call('contents')).data.some(x=>x.id===id));
  assert.equal((await call('contents','POST',{title:'x',body:'x',source:'https://a.co'})).status,403);
 });
+test('demo data stays current: Luna has an upcoming appointment and examples in other modules',async()=>{
+ cookie='';await call('login','POST',{email:'luna@materna.demo',password:'admin123'});
+ const recs=(await call('records?member=3101')).data,today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota'}).format(new Date());
+ assert.ok(recs.some(r=>r.kind==='cita'&&r.date>=today&&r.status==='programada'));
+ assert.ok(['embarazo','vacuna'].every(k=>recs.some(r=>r.kind===k)));
+});
+test('records and profiles can be deleted only by their owner',async()=>{
+ cookie='';await call('login','POST',{email:'elena@materna.demo',password:'admin123'});
+ assert.equal((await call('records/3101','DELETE')).status,403);
+ assert.equal((await call('members/3101','DELETE')).status,403);
+ cookie='';await call('login','POST',{email:'prueba@materna.demo',password:'clave1234'});
+ const m=await call('members','POST',{name:'Borrar',type:'infantil',birth:'2022-01-01'});
+ const r=await call('records','POST',{member_id:m.data.id,kind:'vacuna',label:'X',date:'2025-01-01',detail:'',status:'realizada'});
+ assert.equal((await call('records/'+r.data.id,'DELETE')).status,200);
+ await call('records','POST',{member_id:m.data.id,kind:'control',label:'Y',date:'2025-01-01',detail:'',status:'realizada'});
+ assert.equal((await call('members/'+m.data.id,'DELETE')).status,200);
+ assert.equal((await call('records?member='+m.data.id)).status,403);
+});
+test('active sessions are renewed',async()=>{
+ cookie='';await call('login','POST',{email:'luna@materna.demo',password:'admin123'});
+ const before=cookie;
+ const {db}=await import('../lib/storage.mjs');
+ await db.prepare('UPDATE sessions SET expires=? WHERE token=?').run(Date.now()+60*1000,before.split('=')[1]);
+ const r=await fetch(base+'me',{headers:{Cookie:before}});assert.equal(r.status,200);assert.match(r.headers.get('set-cookie')||'',/Max-Age=900/);
+ const row=await db.prepare('SELECT expires FROM sessions WHERE token=?').get(before.split('=')[1]);assert.ok(Number(row.expires)>Date.now()+14*60*1000);
+});
