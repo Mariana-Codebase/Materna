@@ -1,0 +1,43 @@
+// Approximate size per gestational week, taken from Clínica Alemana's week-by-week guide
+// (clinicaalemana.cl/maternidad-y-familia/semanas-del-embarazo). Comparisons use Colombian names.
+// size: text shown to the user; mm: length used to scale the drawing; shape/color: how the fruit is drawn.
+const PREGNANCY_SOURCE='https://www.clinicaalemana.cl/maternidad-y-familia/semanas-del-embarazo/semana-';
+const PREGNANCY_WEEKS={
+ 4:{item:'una semilla de amapola',size:'entre 0,5 y 1 mm',mm:.8,shape:'dot',color:'#5e4b55',fact:'El embrión tiene forma de disco y sus tres capas de células darán origen a todos los órganos.'},
+ 5:{item:'un grano de arroz',size:'entre 1 y 2 mm',mm:1.5,shape:'grain',color:'#efe7d6',fact:'El corazón empieza a latir y la placenta y el cordón umbilical comienzan a funcionar.'},
+ 6:{item:'una lenteja',size:'entre 2 y 4 mm',mm:3,shape:'round',color:'#c98a4b',fact:'Empiezan a formarse los ojos, las orejas, la nariz y la boca.'},
+ 7:{item:'un arándano',size:'entre 10 y 13 mm',mm:11,shape:'round',detail:'crown',color:'#4d5c9e',fact:'Su cabeza es muy grande comparada con el resto del cuerpo, y su cerebro ya tiene dos hemisferios.'},
+ 8:{item:'una frambuesa',size:'unos 1,5 cm',weight:'3 g',mm:15,shape:'round',detail:'bumps',color:'#d2445e',fact:'Se van definiendo el labio inferior, la mandíbula, la nariz y los párpados.'},
+ 9:{item:'una uva',size:'unos 2,5 cm',weight:'3,4 g',mm:25,shape:'round',color:'#8bbf5a',fact:'Ya tiene forma humana y sus movimientos son cada vez más coordinados.'},
+ 10:{item:'una ciruela pasa',size:'unos 3 cm',weight:'4 g',mm:30,shape:'round',color:'#5b3b4f',fact:'Es su última semana como embrión. Desde la próxima se le llama feto.'},
+ 11:{item:'un higo',size:'unos 3 cm',weight:'4 g',mm:32,shape:'round',color:'#7d4a6b',fact:'Su piel es tan fina que se le ven las venas, y los dientes ya se forman dentro de las encías.'},
+ 12:{item:'una lima',size:'unos 6 cm',weight:'15 g',mm:60,shape:'oval',color:'#9cc24a',fact:'Ya puede chuparse el dedo, bostezar y estirarse.'},
+ 13:{item:'una ciruela',size:'unos 7 cm',weight:'23 g',mm:70,shape:'round',color:'#8e3b5e',fact:'Sus dedos ya están separados y tienen sus propias huellas dactilares.'},
+ 14:{item:'un durazno',size:'unos 8,5 cm',weight:'45 g',mm:85,shape:'round',color:'#f4a76b',fact:'Empieza el segundo trimestre. Ya puede abrir y cerrar los puños y mover los dedos.'},
+ 15:{item:'una manzana',size:'unos 10 cm',weight:'70 g',mm:100,shape:'round',color:'#d9443f',fact:'Un vello muy suave llamado lanugo empieza a cubrir su piel.'},
+ 16:{item:'una toronja',size:'unos 11,5 cm',weight:'100 g',mm:115,shape:'round',color:'#f28f6b',fact:'Ya tiene cejas y uñas, y sus manos pueden agarrar sus pies o el cordón umbilical.'},
+ 17:{item:'una pera',size:'unos 13 cm',weight:'140 g',mm:130,shape:'pear',color:'#b5c94a',fact:'Se estira y cambia de postura todo el tiempo. Algunas mamás sienten esos primeros movimientos como burbujitas.'},
+ 18:{item:'una batata',size:'unos 16 cm',weight:'200 g',mm:160,shape:'long',color:'#b5623f',fact:'Sus orejas ya están en su lugar definitivo y empiezan a aparecer las pestañas y las cejas.'},
+ 19:{item:'un mango',size:'unos 20 cm',weight:'250 g',mm:200,shape:'oval',color:'#f2a93b',fact:'Puede oír tu voz, y le está creciendo cabello en la cabeza.'},
+ 20:{item:'un pimentón',size:'unos 25 cm',weight:'300 g',mm:250,shape:'round',color:'#d8392f',fact:'Percibe sonidos como tu voz y los latidos de tu corazón. Vas en la mitad del embarazo.'},
+ 21:{item:'un banano',size:'unos 27 cm',weight:'360 g',mm:270,shape:'banana',color:'#f2d24b',fact:'Ya tiene labios y lengua, y le empiezan a crecer las uñas de manos y pies.'},
+ 22:{item:'una papaya',size:'unos 28 cm',weight:'450 g',mm:280,shape:'long',color:'#e9a23b',fact:'Cada vez se parece más a un recién nacido, aunque su piel todavía está arrugada.'},
+ 23:{item:'una berenjena',size:'unos 28,5 cm',weight:'500 g',mm:285,shape:'long',detail:'cap',color:'#5b3a6e',fact:'Su piel empieza a verse más rosada y traslúcida.'},
+ 24:{item:'una mazorca',size:'unos 30 cm',weight:'600 g',mm:300,shape:'long',detail:'corn',color:'#f2cf4a',fact:'Sus pulmones siguen desarrollándose y ya tiene pestañas, cejas y uñas.'},
+ 25:{item:'un nabo',size:'unos 34 cm',weight:'680 g',mm:340,shape:'round',detail:'turnip',color:'#e6d6ea',fact:'Sus pulmones empiezan a producir surfactante, la sustancia que le ayudará a respirar al nacer.'},
+ 26:{item:'un pepino',size:'unos 35 cm',weight:'700 g',mm:350,shape:'long',detail:'dots',color:'#5f8f3e',fact:'Empieza a tener ciclos de sueño y vigilia, y gana grasa que lo ayudará a mantener su temperatura.'},
+ 27:{item:'una coliflor',size:'unos 36 cm',weight:'900 g',mm:360,shape:'round',detail:'florets',color:'#efe6cf',fact:'Ya puede abrir y cerrar los ojos, y empieza a producir glóbulos rojos en su médula ósea.'},
+ 28:{item:'una lechuga',size:'unos 38 cm',weight:'1 kg',mm:380,shape:'round',detail:'leafy',color:'#8cc152',fact:'Su cerebro ya formó los pliegues que permiten conectar más neuronas. Empieza el tercer trimestre.'},
+ 29:{item:'una ahuyama',size:'unos 38,5 cm',weight:'1,1 kg',mm:385,shape:'round',detail:'ribs',color:'#e88a2e',fact:'Sus movimientos son más fuertes, y a veces se alcanzan a ver desde afuera.'},
+ 30:{item:'un repollo',size:'unos 39 cm',weight:'1,3 kg',mm:390,shape:'round',detail:'leafy',color:'#9ccf7a',fact:'Sus huesos ya están formados, aunque siguen blandos y flexibles para el parto.'},
+ 31:{item:'un coco',size:'unos 42 cm',weight:'1,5 kg',mm:420,shape:'round',detail:'coconut',color:'#7a5537',fact:'Acumula grasa bajo la piel para mantener su temperatura después de nacer.'},
+ 32:{item:'una papaya grande',size:'unos 43 cm',weight:'1,7 kg',mm:430,shape:'long',color:'#e9a23b',fact:'Gana grasa y músculo, y su cuerpo se ve cada vez más redondeado.'},
+ 33:{item:'una piña',size:'unos 43,5 cm',weight:'2 kg',mm:435,shape:'oval',detail:'pineapple',color:'#e3b23c',fact:'Sus huesos se fortalecen y cada vez tiene menos espacio para moverse, así que sentirás más empujones que patadas.'},
+ 34:{item:'un melón',size:'unos 45 cm',weight:'2,1 kg',mm:450,shape:'round',detail:'hatch',color:'#e7c97a',fact:'Almacena hierro, calcio y otros nutrientes que necesitará después de nacer.'},
+ 35:{item:'un melón grande',size:'unos 46 cm',weight:'2,3 kg',mm:460,shape:'round',detail:'hatch',color:'#c9d27a',fact:'Su sistema digestivo ya está completamente formado.'},
+ 36:{item:'una lechuga crespa',size:'unos 47 cm',weight:'2,6 kg',mm:470,shape:'round',detail:'leafy',color:'#9fd27a',fact:'Muchos bebés ya están cabeza abajo en esta semana, preparándose para el parto.'},
+ 37:{item:'un manojo de acelgas',size:'unos 48 cm',weight:'2,7 kg',mm:480,shape:'round',detail:'leafy',color:'#4f8f3a',fact:'Sus órganos están formados y se preparan para la vida afuera. Si notas que se mueve mucho menos de lo habitual, avisa a tu médico.'},
+ 38:{item:'una calabaza',size:'unos 49 cm',weight:'3 kg',mm:490,shape:'round',detail:'ribs',color:'#e07b2a',fact:'Su cabeza puede estar ya encajada en la pelvis, aunque en algunos embarazos eso pasa hasta el trabajo de parto.'},
+ 39:{item:'una sandía pequeña',size:'unos 50 cm',weight:'3,2 kg',mm:500,shape:'oval',detail:'stripes',color:'#5fa05a',fact:'Ya se considera un embarazo a término y sus órganos están listos para funcionar afuera.'},
+ 40:{item:'una sandía',size:'unos 51 cm',weight:'3,5 kg',mm:510,shape:'oval',detail:'stripes',color:'#4c8f48',fact:'Está listo para nacer. Cada bebé es distinto y puede pesar más o menos que esto.'}
+};

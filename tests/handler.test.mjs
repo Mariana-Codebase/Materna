@@ -129,3 +129,16 @@ test('care articles are published with an official https source',async()=>{
  const published=(await call('contents')).data;
  for(const a of CARE_ARTICLES){const c=published.find(x=>x.title===a.title);assert.ok(c,a.title);assert.match(c.source,/^https:\/\//);assert.ok(c.body.length<=2000);}
 });
+test('pregnancy weeks: Luna starts counted, values are validated and only gestante profiles accept them',async()=>{
+ cookie='';await call('login','POST',{email:'luna@materna.demo',password:'admin123'});
+ const list=(await call('members')).data,g=list.find(m=>m.type==='gestante'),child=list.find(m=>m.type==='infantil');
+ assert.match(g.gestationStart,/^\d{4}-\d{2}-\d{2}$/);
+ const days=Math.round((Date.parse(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota'}).format(new Date()))-Date.parse(g.gestationStart))/86400000);
+ assert.equal(days,24*7+3);
+ const r=await call(`members/${g.id}/gestation`,'PUT',{weeks:10,days:2});assert.equal(r.status,200);
+ assert.equal((await call('members')).data.find(m=>m.id===g.id).gestationStart,r.data.gestationStart);
+ for(const bad of [{weeks:0,days:0},{weeks:43,days:0},{weeks:12,days:7},{weeks:'doce'}])assert.equal((await call(`members/${g.id}/gestation`,'PUT',bad)).status,400);
+ assert.equal((await call(`members/${child.id}/gestation`,'PUT',{weeks:10,days:0})).status,400);
+ cookie='';await call('login','POST',{email:'elena@materna.demo',password:'admin123'});
+ assert.equal((await call(`members/${g.id}/gestation`,'PUT',{weeks:10,days:0})).status,403);
+});

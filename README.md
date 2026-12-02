@@ -19,21 +19,24 @@ Al mismo tiempo, el seguimiento de la familia (fechas de controles, vacunas apli
 | Inicio | Ver los próximos eventos del perfil seleccionado, los recordatorios de citas de hoy y mañana y las fechas pasadas que siguen sin cerrar |
 | Mis perfiles | Crear, seleccionar y eliminar perfiles gestantes e infantiles (0 a 12 años) |
 | Agenda | Registrar citas con su sede, marcarlas como realizadas, reprogramarlas o cancelarlas, y verlas en un calendario mensual |
-| Embarazo, Vacunas, Controles | Llevar el historial de ecografías, cursos, vacunas aplicadas y controles de crecimiento y desarrollo |
+| Embarazo | Registrar las semanas de gestación una sola vez y ver cómo avanzan solas: tamaño del bebé comparado con una fruta, un dato de su desarrollo, avance por trimestre y fecha probable de parto |
+| Vacunas, Controles | Llevar el historial de ecografías, cursos, vacunas aplicadas y controles de crecimiento y desarrollo |
 | Servicios | Buscar sedes maternas por EPS, tipo de servicio, nombre o dirección, abrir la fuente oficial, ubicarlas en el mapa y pasarlas a una cita |
 | Contenidos | Leer artículos sobre signos de alarma, lactancia, alimentación, sueño seguro, vacunas, salud bucal, prevención de accidentes, controles y embarazo |
 | Asistente | Preguntar por sedes ("¿dónde hacen control prenatal en Savia?") o por el uso de la aplicación |
 | Mi cuenta | Cambiar nombre, EPS de referencia y contraseña |
 
+Las medidas por semana (longitud y peso aproximados, de la semana 4 a la 40) vienen de la guía semana a semana de [Clínica Alemana](https://www.clinicaalemana.cl/maternidad-y-familia/semanas-del-embarazo/semana-20), con las frutas nombradas como se dicen en Colombia; están en `public/pregnancy.js`. La aplicación guarda la fecha de inicio que resulta de las semanas indicadas y calcula la semana actual y la fecha probable de parto (inicio más 280 días) cada vez que se abre.
+
 La aplicación tiene cuatro roles. La gestante y la madre o cuidadora gestionan sus propios perfiles y registros. La administradora crea artículos, asigna roles y consulta la actividad. El revisor aprueba o devuelve los artículos antes de su publicación. Los roles internos no tienen acceso a perfiles ni registros de las familias, y los permisos se comprueban en el servidor en cada solicitud.
 
-| Agenda | Sedes por EPS |
+| Embarazo | Agenda |
 |---|---|
-| ![Agenda con calendario](docs/agenda.png) | ![Directorio de Savia Salud](docs/servicios.png) |
-| **Contenidos** | **Asistente** |
-| ![Artículos de cuidado](docs/contenidos.png) | ![Respuesta del asistente](docs/asistente.png) |
-
-<p align="center"><img src="docs/movil.png" alt="Inicio en el celular" width="260"></p>
+| ![Semanas de gestación con el tamaño del bebé](docs/embarazo.png) | ![Agenda con calendario](docs/agenda.png) |
+| **Sedes por EPS** | **Contenidos** |
+| ![Directorio de Savia Salud](docs/servicios.png) | ![Artículos de cuidado](docs/contenidos.png) |
+| **Asistente** | **En el celular** |
+| ![Respuesta del asistente](docs/asistente.png) | <img src="docs/movil.png" alt="Inicio en el celular" width="260"> |
 
 ## Directorio de EPS
 
@@ -97,6 +100,7 @@ lib/articles.mjs           Artículos de cuidado con su fuente
 lib/assistant.mjs          Respuestas locales y llamada a OpenAI
 lib/agent-context.mjs      Instrucciones del asistente
 public/                    index.html, app.js, style.css, logo.svg
+public/pregnancy.js        Tamaño aproximado del bebé por semana, con su comparación
 scripts/check-sources.mjs  Comparación de fuentes reales con las copias
 tests/                     Pruebas y muestras reales de los documentos de las EPS
 ```
@@ -109,7 +113,7 @@ tests/                     Pruebas y muestras reales de los documentos de las EP
 |---|---|
 | `users`, `user_roles`, `user_prefs` | Cuentas, rol y EPS de referencia |
 | `sessions` | Sesiones activas, renovadas con cada solicitud |
-| `members` | Perfiles gestantes e infantiles de cada cuenta |
+| `members` | Perfiles gestantes e infantiles de cada cuenta y, en los gestantes, la fecha de inicio de la gestación |
 | `records` | Citas, vacunas, controles y registros del embarazo |
 | `contents` | Artículos y su estado de revisión |
 | `audit` | Registro de acciones relevantes |
@@ -130,6 +134,7 @@ Las migraciones son idempotentes y se registran por nombre, de modo que un despl
 | PUT | `/api/me/eps`, `/api/me/password` | EPS de referencia y contraseña |
 | GET, POST | `/api/members` | Perfiles de la cuenta |
 | DELETE | `/api/members/:id` | Eliminar un perfil y sus registros |
+| PUT | `/api/members/:id/gestation` | Guardar semanas y días de gestación |
 | GET, POST | `/api/records` | Registros de un perfil |
 | PUT, DELETE | `/api/records/:id` | Cambiar fecha o estado, eliminar |
 | GET | `/api/directory` | Directorio de EPS y estado de las fuentes |
@@ -166,7 +171,7 @@ Cuentas de prueba, todas con la contraseña `admin123`:
 
 | Rol | Correo | Datos |
 |---|---|---|
-| Gestante | luna@materna.demo | Embarazo en curso, EPS SURA, un hijo de 4 años |
+| Gestante | luna@materna.demo | Embarazo de 24 semanas al desplegar, EPS SURA, un hijo de 4 años |
 | Madre / cuidadora | elena@materna.demo | Tres hijos de 8 meses, 3 y 9 años, Savia Salud |
 | Administradora | admin@materna.demo | Gestión de artículos y usuarios |
 | Revisor | revisor@materna.demo | Un artículo pendiente de revisión |
@@ -178,7 +183,7 @@ npm test
 npm run check-sources
 ```
 
-`npm test` ejecuta 45 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la remisión ante síntomas y la llamada al proveedor con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña y la renovación de sesión.
+`npm test` ejecuta 46 pruebas. Las del directorio leen muestras reales de los documentos de Savia, Salud Total y Nueva EPS y comprueban que el lector produzca exactamente las sedes guardadas, que rechace documentos rediseñados y que una fuente caída o incompleta no reemplace la copia. Las del asistente cubren el filtrado por EPS, las EPS sin sedes, la remisión ante síntomas y la llamada al proveedor con respuestas simuladas. Las del servidor levantan la aplicación sobre una base temporal y recorren registro, ingreso, perfiles, registros, permisos por rol, el flujo de revisión de artículos, el cambio de contraseña, la renovación de sesión y el registro de semanas de gestación.
 
 ## Despliegue
 
