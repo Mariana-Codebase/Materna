@@ -97,3 +97,12 @@ test('account: change name and password; wrong current password is rejected',asy
  assert.equal((await call('login','POST',{email:'elena@materna.demo',password:'nueva1234'})).status,200);
  await call('me/password','PUT',{current:'nueva1234',next:'admin123'});
 });
+test('demo data has no "de ejemplo" or "ficticio" labels',async()=>{
+ for(const email of ['luna@materna.demo','elena@materna.demo']){
+  cookie='';await call('login','POST',{email,password:'admin123'});
+  const members=(await call('members')).data;
+  const records=(await Promise.all(members.map(m=>call('records?member='+m.id)))).flatMap(r=>r.data);
+  const text=JSON.stringify([members,records,(await call('contents')).data]);
+  assert.doesNotMatch(text,/de ejemplo|ficticio|demostración/i);
+ }
+});
