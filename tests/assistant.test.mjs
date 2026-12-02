@@ -38,7 +38,7 @@ test('Gemini: generateContent with key header, system instruction and JSON schem
   url=u;headers=options.headers;sent=JSON.parse(options.body);
   return {ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'pensando'},{text:JSON.stringify({answer:'Cada rol tiene permisos distintos.',sourceIds:['alcaldia','inventado']})}]}}]})};
  }});
- assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent');
+ assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
  assert.equal(headers['x-goog-api-key'],'g-test');assert.ok(!JSON.stringify(sent).includes('g-test'));
  assert.match(sent.systemInstruction.parts[0].text,/no diagnostiques/i);
  assert.equal(sent.generationConfig.responseMimeType,'application/json');assert.ok(sent.generationConfig.responseJsonSchema.properties.answer);
