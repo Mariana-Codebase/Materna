@@ -57,7 +57,7 @@ Los documentos que las EPS reemplazan cuando cambia su red se descargan y se int
 
 ## Asistente
 
-Las preguntas sobre sedes se responden con el directorio, filtradas por la EPS que nombre la pregunta o por la EPS guardada en la cuenta. Las preguntas que mencionan síntomas, medicamentos o tratamientos reciben una remisión a atención profesional sin pasar por ningún modelo. El resto se envía a la API de Gemini (`generateContent`, modelo `gemini-3.5-flash` por defecto) con las instrucciones de `lib/agent-context.mjs` y los datos del directorio; no se envían perfiles, registros ni datos de la cuenta. La respuesta se valida con un esquema JSON y solo se muestran fuentes que existan en el directorio. Sin `GEMINI_API_KEY` el asistente funciona como guía local y la interfaz lo indica. El código también acepta la Responses API de OpenAI (`OPENAI_API_KEY`, con `store:false`) si se prefiere ese proveedor.
+Las preguntas sobre sedes se responden con el directorio, filtradas por la EPS que nombre la pregunta o por la EPS guardada en la cuenta. Las preguntas que mencionan síntomas, medicamentos o tratamientos reciben una remisión a atención profesional sin pasar por ningún modelo. El resto se envía a la API de Gemini (`generateContent`, modelo `gemini-2.5-flash-lite` por defecto) con las instrucciones de `lib/agent-context.mjs` y los datos del directorio; no se envían perfiles, registros ni datos de la cuenta. La respuesta se valida con un esquema JSON y solo se muestran fuentes que existan en el directorio. Sin `GEMINI_API_KEY` el asistente funciona como guía local y la interfaz lo indica. El código también acepta la Responses API de OpenAI (`OPENAI_API_KEY`, con `store:false`) si se prefiere ese proveedor.
 
 ## Arquitectura
 
@@ -82,7 +82,7 @@ flowchart LR
 | Servidor | Node.js 24, una sola función HTTP desplegada en Vercel |
 | Datos | libSQL: Turso en producción, SQLite en local |
 | Documentos | pdf.js para leer los PDF de las EPS |
-| Asistente | API de Gemini (`gemini-3.5-flash` por defecto), con OpenAI como alternativa |
+| Asistente | API de Gemini (`gemini-2.5-flash-lite` por defecto), con OpenAI como alternativa |
 | Pruebas | `node:test`, sin dependencias adicionales |
 
 <details>
@@ -165,7 +165,7 @@ Sin más configuración usa SQLite en `data/demo.db` con las cuentas de prueba. 
 |---|---|
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Base de datos en Vercel; obligatorias en producción |
 | `GEMINI_API_KEY` | Activa el asistente con IA (clave de Google AI Studio) |
-| `GEMINI_MODEL` | Opcional; por defecto `gemini-3.5-flash` |
+| `GEMINI_MODEL` | Opcional; por defecto `gemini-2.5-flash-lite` |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | Alternativa a Gemini; se usan solo si no hay `GEMINI_API_KEY` |
 
 Cuentas de prueba, todas con la contraseña `admin123`:
