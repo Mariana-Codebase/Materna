@@ -38,7 +38,24 @@ test('staff roles cannot set an EPS preference',async()=>{
  cookie='';await call('login','POST',{email:'admin@materna.demo',password:'admin123'});
  assert.equal((await call('me/eps','PUT',{eps:'sura'})).status,403);
 });
+test('unknown routes and bad JSON get JSON errors, not crashes',async()=>{assert.equal((await call('nada')).status,404);const r=await fetch(base+'login',{method:'POST',headers:{'Content-Type':'application/json'},body:'{mal'});assert.equal(r.status,400);assert.ok((await r.json()).error);});
+test('invalid calendar dates are rejected',async()=>{cookie='';await call('login','POST',{email:'luna@materna.demo',password:'admin123'});const r=await call('records','POST',{member_id:3101,kind:'cita',label:'X',date:'2026-02-30',detail:'',status:'programada'});assert.equal(r.status,400);});
 test('demo accounts get example EPS and updated seed copy',async()=>{
  cookie='';const l=await call('login','POST',{email:'luna@materna.demo',password:'admin123'});assert.equal(l.data.eps,'sura');
  const contents=await call('contents');assert.doesNotMatch(contents.data[0].body,/SURA/);
+});
+test('content workflow: admin drafts, reviewer approves, admin publishes, families see it',async()=>{
+ const as=async email=>{cookie='';await call('login','POST',{email,password:'admin123'});};
+ await as('admin@materna.demo');
+ const id=(await call('contents','POST',{title:'Signos de alarma',body:'Texto de prueba.',source:'https://www.minsalud.gov.co/'})).data.id;
+ assert.equal((await call('contents/'+id,'PUT',{action:'publicar'})).status,403);
+ assert.equal((await call('contents/'+id,'PUT',{action:'enviar'})).status,200);
+ await as('revisor@materna.demo');
+ assert.equal((await call('contents/'+id,'PUT',{action:'devolver',feedback:''})).status,400);
+ assert.equal((await call('contents/'+id,'PUT',{action:'aprobar'})).status,200);
+ await as('admin@materna.demo');
+ assert.equal((await call('contents/'+id,'PUT',{action:'publicar'})).status,200);
+ await as('elena@materna.demo');
+ assert.ok((await call('contents')).data.some(x=>x.id===id));
+ assert.equal((await call('contents','POST',{title:'x',body:'x',source:'https://a.co'})).status,403);
 });

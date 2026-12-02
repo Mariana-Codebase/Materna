@@ -13,6 +13,7 @@ test('saved EPS preference scopes directory answers',()=>{const r=localAnswer('�
 test('EPS without published sites returns its official channel, no invented sites',()=>{const r=localAnswer('Sedes maternas de Sanitas',directory);assert.match(r.answer,/320 255 0525/);assert.match(r.answer,/no tiene un listado/);});
 test('without EPS the answer says results mix several EPS',()=>{const r=localAnswer('¿Dónde atienden partos?',directory);assert.match(r.answer,/No indicaste tu EPS/);});
 test('agenda questions mentioning an EPS still get app guidance',()=>{const r=localAnswer('¿Cómo registro una cita de Sura?',directory);assert.match(r.answer,/En Agenda/);});
+test('"¿Dónde registro una cita?" is app guidance, "¿Dónde hay urgencias?" is a place',()=>{assert.match(localAnswer('¿Dónde registro una cita?',directory).answer,/En Agenda/);assert.match(localAnswer('¿Dónde quedan las urgencias?',directory).answer,/No indicaste tu EPS/);});
 test('EPS detection does not confuse ordinary words',()=>{assert.equal(detectEps('quiero una nueva cita'),null);assert.equal(detectEps('soy de nueva eps'),'nueva-eps');assert.equal(detectEps('metrosalud de castilla'),'savia');});
 test('explicit symptoms receive professional referral without model call',()=>{const r=localAnswer('Tengo dolor, qué dosis tomo',directory);assert.match(r.answer,/orientación profesional/);assert.doesNotMatch(r.answer,/ibuprofeno/);});
 test('provider receives instructions, minimal input and store=false; unknown citations removed',async()=>{
