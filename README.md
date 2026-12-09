@@ -98,6 +98,8 @@ lib/sources.mjs            Lectores de Savia, Salud Total y Nueva EPS; unión de
 lib/sura-parser.mjs        Lector de los PDF de SURA
 lib/eps-medellin.json      EPS, fuentes y copias guardadas de sus sedes
 lib/articles.mjs           Artículos de cuidado con su fuente
+lib/demo-history.mjs       Historial de las cuentas de prueba
+lib/demo-files/            Documentos y carnés adjuntos a ese historial
 lib/assistant.mjs          Respuestas locales y llamada a Gemini u OpenAI
 lib/agent-context.mjs      Instrucciones del asistente
 public/                    index.html, app.js, style.css, logo.svg
@@ -176,10 +178,12 @@ Cuentas de prueba, todas con la contraseña `admin123`:
 
 | Rol | Correo | Datos |
 |---|---|---|
-| Gestante | luna@materna.demo | Embarazo de 24 semanas al desplegar, EPS SURA, un hijo de 4 años |
-| Madre / cuidadora | elena@materna.demo | Tres hijos de 8 meses, 3 y 9 años, Savia Salud |
-| Administradora | admin@materna.demo | Gestión de artículos y usuarios |
+| Gestante | luna@materna.demo | Embarazo en el tercer trimestre con todo su seguimiento prenatal (controles, laboratorios y ecografías con sus informes en PDF, vacuna Tdap, curso de preparación), EPS SURA, y su hijo Tomás de 4 años con esquema de vacunación, carné, controles y un resultado de tamizaje visual |
+| Madre / cuidadora | elena@materna.demo | Tres hijos de 8 meses, 3 y 9 años, Savia Salud, cada uno con su historial de vacunas, carné de vacunación, controles de crecimiento y citas |
+| Administradora | admin@materna.demo | Gestión de artículos y usuarios, con más familias registradas y su actividad reciente |
 | Revisor | revisor@materna.demo | Un artículo pendiente de revisión |
+
+El historial se calcula a partir de la fecha de nacimiento de cada niña o niño y del inicio de la gestación, así que las fechas siguen siendo coherentes cuando se crea una base nueva. Las vacunas siguen el esquema del PAI, incluido el adelanto de dosis que hizo MinSalud en 2025 por la tosferina (Sara, nacida en 2026, lo tiene). Los informes, órdenes y carnés adjuntos son documentos generados para la demostración, sin nombre ni marca de ninguna IPS.
 
 ## Pruebas
 

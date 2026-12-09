@@ -116,7 +116,7 @@ dialog.modal[open]{animation:modalin .18s ease-out}
 .carnet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
 .carnet-grid>p{grid-column:1/-1;margin:0}
 .carnet-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.carnet-item img,.carnet-pdf{display:block;width:100%;height:130px;object-fit:cover;background:#f3ecf0}
+.carnet-item img,.carnet-pdf{display:block;width:100%;height:130px;object-fit:cover;object-position:top;background:#f3ecf0}
 .carnet-pdf{display:grid;place-items:center;text-decoration:none}.carnet-pdf span{font-weight:700;color:#fff;background:var(--purple);border-radius:8px;padding:10px 14px}
 .carnet-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;font-size:13px}
 .carnet-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

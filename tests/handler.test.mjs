@@ -109,7 +109,12 @@ test('demo data has no "de ejemplo" or "ficticio" labels',async()=>{
 test('demo accounts include child profiles with records',async()=>{
  cookie='';await call('login','POST',{email:'luna@materna.demo',password:'admin123'});
  const luna=(await call('members')).data;assert.ok(luna.some(m=>m.type==='gestante')&&luna.some(m=>m.name==='Tomás'&&m.type==='infantil'));
- const tomas=luna.find(m=>m.name==='Tomás');assert.equal((await call('records?member='+tomas.id)).data.length,3);
+ const tomas=luna.find(m=>m.name==='Tomás'),recs=(await call('records?member='+tomas.id)).data;
+ assert.ok(recs.length>=10);assert.ok(recs.some(r=>r.kind==='vacuna'&&r.label==='Vacunas del recién nacido'&&r.date===tomas.birth));
+ const files=(await call('attachments?member='+tomas.id)).data;assert.ok(files.some(f=>f.kind==='carnet'));assert.ok(files.some(f=>f.recordId&&f.mime==='application/pdf'));
+ const pregnancy=(await call('records?member='+luna.find(m=>m.type==='gestante').id)).data;
+ assert.ok(pregnancy.some(r=>r.status==='realizada')&&pregnancy.some(r=>r.status==='programada'));
+ assert.ok(!pregnancy.some(r=>r.kind==='cita'&&new Date(r.date+'T12:00:00Z').getUTCDay()===0),'no appointments on Sundays');
  cookie='';await call('login','POST',{email:'elena@materna.demo',password:'admin123'});
  assert.deepEqual((await call('members')).data.map(m=>m.name).sort(),['Leo','Mía','Sara']);
 });
@@ -178,7 +183,7 @@ test('attachments: owner uploads, lists and downloads; fake types, other account
  assert.equal((await call('attachments','POST',{member_id:kid.id,kind:'carnet',name:'x.pdf',mime:'application/pdf',data:Buffer.from('<html>').toString('base64')})).status,400);
  assert.equal((await call('attachments','POST',{member_id:kid.id,kind:'carnet',name:'x.svg',mime:'image/svg+xml',data:Buffer.from('<svg/>').toString('base64')})).status,400);
  const list=(await call('attachments?member='+kid.id)).data;
- assert.deepEqual(list.map(a=>[a.kind,a.name,a.recordId]),[['record','orden.pdf',rec],['carnet','carne.png',null]]);
+ assert.deepEqual(list.filter(a=>['orden.pdf','carne.png'].includes(a.name)).map(a=>[a.kind,a.name,a.recordId]),[['record','orden.pdf',rec],['carnet','carne.png',null]]);
  const got=await fetch(base+'attachments/'+up.data.id,{headers:{cookie}});
  assert.equal(got.headers.get('content-type'),'application/pdf');assert.ok(Buffer.from(await got.arrayBuffer()).equals(pdf));
  for(let i=0;i<4;i++)await call('attachments','POST',{member_id:kid.id,record_id:rec,kind:'record',name:'f'+i+'.png',mime:'image/png',data:png.toString('base64')});
@@ -187,5 +192,5 @@ test('attachments: owner uploads, lists and downloads; fake types, other account
  assert.equal((await fetch(base+'attachments/'+up.data.id,{headers:{cookie}})).status,404);
  assert.equal((await call('attachments?member='+kid.id)).status,403);
  cookie=owner;await call('records/'+rec,'DELETE');
- assert.deepEqual((await call('attachments?member='+kid.id)).data.map(a=>a.kind),['carnet']);
+ const remaining=(await call('attachments?member='+kid.id)).data;assert.ok(!remaining.some(a=>a.recordId===rec));assert.ok(remaining.some(a=>a.name==='carne.png'));
 });
